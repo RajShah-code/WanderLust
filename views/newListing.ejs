@@ -1,0 +1,136 @@
+<%- include('partials/header') %>
+<link rel="stylesheet" href="/css/forms.css">
+
+<div class="form-page page-enter">
+  <div class="container">
+    <div class="form-card">
+
+      <div class="form-card-header">
+        <h1><i class="fa-solid fa-house-circle-plus" style="color:var(--brand);margin-right:10px;"></i>Add a New Listing</h1>
+        <p>Fill in the details below to list your property on AirClone.</p>
+      </div>
+
+      <form action="/new-listing" method="POST" class="listing-form" id="new-listing-form" novalidate>
+
+        <!-- Title -->
+        <div class="form-group">
+          <label for="title">Property Title <span style="color:var(--brand)">*</span></label>
+          <input
+            type="text"
+            id="title"
+            name="title"
+            class="form-control"
+            placeholder="e.g. Cozy mountain cabin in Shimla"
+            required
+            minlength="3"
+          >
+        </div>
+
+        <!-- Description -->
+        <div class="form-group">
+          <label for="description">Description <span style="color:var(--brand)">*</span></label>
+          <textarea
+            id="description"
+            name="description"
+            class="form-control"
+            placeholder="Describe your property — amenities, surroundings, what makes it special..."
+            required
+            minlength="10"
+            rows="5"
+          ></textarea>
+        </div>
+
+        <!-- Image URL -->
+        <div class="form-group">
+          <label for="image">Image URL <span style="color:var(--text-secondary);font-weight:400">(optional)</span></label>
+          <input
+            type="url"
+            id="image"
+            name="image"
+            class="form-control"
+            placeholder="https://example.com/photo.jpg"
+            id="image-url-input"
+          >
+          <p class="form-hint">Leave blank to auto-assign a beautiful photo.</p>
+          <!-- Live Preview -->
+          <div class="img-preview-wrap" id="img-preview-wrap">
+            <img src="" alt="Image preview" id="img-preview">
+          </div>
+        </div>
+
+        <!-- Price & Location -->
+        <div class="form-row">
+          <div class="form-group">
+            <label for="price">Price per Night ($) <span style="color:var(--brand)">*</span></label>
+            <input
+              type="number"
+              id="price"
+              name="price"
+              class="form-control"
+              placeholder="e.g. 120"
+              required
+              min="1"
+            >
+          </div>
+          <div class="form-group">
+            <label for="location">City / Location <span style="color:var(--brand)">*</span></label>
+            <input
+              type="text"
+              id="location"
+              name="location"
+              class="form-control"
+              placeholder="e.g. Goa"
+              required
+            >
+          </div>
+        </div>
+
+        <!-- Country -->
+        <div class="form-group">
+          <label for="country">Country <span style="color:var(--brand)">*</span></label>
+          <input
+            type="text"
+            id="country"
+            name="country"
+            class="form-control"
+            placeholder="e.g. India"
+            required
+          >
+        </div>
+
+        <!-- Buttons -->
+        <div class="form-actions">
+          <a href="/all-listings" class="btn btn-secondary">
+            <i class="fa-solid fa-xmark"></i> Cancel
+          </a>
+          <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-plus"></i> Create Listing
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Live image preview
+  const imageInput = document.getElementById('image');
+  const previewWrap = document.getElementById('img-preview-wrap');
+  const previewImg = document.getElementById('img-preview');
+  if (imageInput && previewWrap && previewImg) {
+    imageInput.addEventListener('input', function() {
+      const val = this.value.trim();
+      if (val) {
+        previewImg.src = val;
+        previewWrap.style.display = 'block';
+        previewImg.onerror = () => { previewWrap.style.display = 'none'; };
+      } else {
+        previewWrap.style.display = 'none';
+      }
+    });
+  }
+</script>
+
+<script src="/js/formValidation.js"></script>
+<%- include('partials/footer') %>

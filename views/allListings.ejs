@@ -1,0 +1,73 @@
+<%- include('partials/header') %>
+
+<link rel="stylesheet" href="/css/listings.css">
+
+<main class="listings-page page-enter" role="main">
+  <div class="container">
+
+    <!-- Flash Messages -->
+    <% if (typeof success !== 'undefined' && success && success.length > 0) { %>
+      <div class="flash-msg success" role="alert">
+        <span><i class="fa-solid fa-circle-check"></i> <%= success %></span>
+        <button class="flash-close" onclick="this.parentElement.remove()" aria-label="Close">&times;</button>
+      </div>
+    <% } %>
+    <% if (typeof error !== 'undefined' && error && error.length > 0) { %>
+      <div class="flash-msg error" role="alert">
+        <span><i class="fa-solid fa-circle-exclamation"></i> <%= error %></span>
+        <button class="flash-close" onclick="this.parentElement.remove()" aria-label="Close">&times;</button>
+      </div>
+    <% } %>
+
+    <!-- No Results State -->
+    <% if (listings.length === 0) { %>
+      <div class="empty-state">
+        <div class="empty-icon"><i class="fa-solid fa-magnifying-glass-minus"></i></div>
+        <h2>No listings found</h2>
+        <p>We couldn't find any listings matching your search. Try a different keyword.</p>
+        <a href="/all-listings" class="btn btn-primary">
+          <i class="fa-solid fa-compass"></i> Explore all listings
+        </a>
+      </div>
+
+    <% } else { %>
+      <div class="page-heading">
+        <h1><%= listings.length %> stay<%= listings.length !== 1 ? 's' : '' %> available</h1>
+      </div>
+
+      <!-- Listings Grid -->
+      <div class="listings-grid" role="list">
+        <% listings.forEach(listing => { %>
+          <a href="/listings/<%= listing._id %>" class="listing-card" role="listitem" aria-label="<%= listing.title %>, $<%= listing.price %> per night">
+
+            <!-- Image -->
+            <div class="card-img-wrap">
+              <img
+                src="<%= listing.image %>"
+                alt="<%= listing.title %>"
+                loading="lazy"
+                onerror="this.src='https://images.pexels.com/photos/259588/pexels-photo-259588.jpeg'"
+              >
+            </div>
+
+            <!-- Card Body -->
+            <div class="card-body">
+              <div class="card-location">
+                <% if (listing.location) { %>
+                  <%= listing.location %><% if (listing.country) { %>, <% } %>
+                <% } %>
+                <%= listing.country || '' %>
+              </div>
+              <h2 class="card-title"><%= listing.title %></h2>
+              <p class="card-price"><strong>$<%= listing.price.toLocaleString() %></strong> <span>/ night</span></p>
+            </div>
+
+          </a>
+        <% }) %>
+      </div>
+    <% } %>
+
+  </div>
+</main>
+
+<%- include('partials/footer') %>

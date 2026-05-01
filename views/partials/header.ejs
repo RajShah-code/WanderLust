@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Airbnb — Discover and list unique homes around the world.">
+  <title>Airbnb — Find your next stay</title>
+
+  <!-- Preconnect for speed -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!-- Inter Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Global Design System -->
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/navbar.css">
+
+  <style>
+    /* Navbar inline styles kept here for immediate render, no FOUC */
+    body {
+      padding-top: var(--nav-h, 80px);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ====== NAVBAR ====== -->
+  <header class="navbar" role="banner">
+    <div class="navbar-inner">
+
+      <!-- Brand -->
+      <a href="/" class="nav-brand" aria-label="Airbnb home">
+        <i class="fa-brands fa-airbnb" aria-hidden="true"></i>
+        <span class="brand-text">Airbnb</span>
+      </a>
+
+      <!-- Search Bar -->
+      <div class="search-container">
+        <form action="/search" method="GET" class="search-bar" role="search" aria-label="Search listings">
+          <input type="text" name="query" id="main-search" placeholder="Search destinations..." autocomplete="off"
+            aria-label="Search destinations">
+          <button type="submit" class="search-submit-btn" aria-label="Submit search">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          </button>
+        </form>
+      </div>
+
+      <!-- Nav Actions -->
+      <nav class="nav-actions" aria-label="Site navigation">
+        <a href="/new-listing" class="nav-link-text" id="airbnb-your-home">
+          <i class="fa-solid fa-plus" aria-hidden="true"></i>
+          <span>Add Listing</span>
+        </a>
+
+        <% if (currentUser) { %>
+          <!-- Logged-in User Menu -->
+          <div class="user-menu-container">
+            <button class="user-menu-btn" id="user-menu-btn" aria-expanded="false" aria-haspopup="true"
+              aria-controls="user-dropdown">
+              <i class="fa-solid fa-bars" aria-hidden="true"></i>
+              <span class="user-avatar" aria-hidden="true">
+                <%= currentUser.username.charAt(0).toUpperCase() %>
+              </span>
+            </button>
+            <div class="user-dropdown" id="user-dropdown" role="menu" aria-label="User menu">
+              <div class="dropdown-header">
+                <p class="dropdown-greeting">Hello, <strong>
+                    <%= currentUser.username %>
+                  </strong>!</p>
+              </div>
+              <div class="dropdown-divider"></div>
+              <a href="/all-listings" class="dropdown-item" role="menuitem">
+                <i class="fa-solid fa-compass" aria-hidden="true"></i> Explore
+              </a>
+              <a href="/new-listing" class="dropdown-item" role="menuitem">
+                <i class="fa-solid fa-plus-circle" aria-hidden="true"></i> Add Listing
+              </a>
+              <div class="dropdown-divider"></div>
+              <form action="/log-out" method="POST" style="margin:0;">
+                <button type="submit" class="dropdown-item dropdown-logout" role="menuitem">
+                  <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Log Out
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <% } else { %>
+            <!-- Guest Auth Links -->
+            <div class="auth-nav">
+              <a href="/log-in" class="auth-link-login">Log In</a>
+              <a href="/new-user" class="auth-link-signup">Sign Up</a>
+            </div>
+            <% } %>
+      </nav>
+
+    </div><!-- /navbar-inner -->
+  </header>
+
+  <!-- ====== MAIN CONTENT STARTS BELOW ====== -->
+
+  <script>
+    // Navbar dropdown toggle
+    document.addEventListener('DOMContentLoaded', () => {
+      const btn = document.getElementById('user-menu-btn');
+      const dropdown = document.getElementById('user-dropdown');
+      if (btn && dropdown) {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const open = dropdown.classList.toggle('show');
+          btn.setAttribute('aria-expanded', open);
+        });
+        document.addEventListener('click', (e) => {
+          if (!dropdown.contains(e.target) && e.target !== btn) {
+            dropdown.classList.remove('show');
+            btn.setAttribute('aria-expanded', 'false');
+          }
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            dropdown.classList.remove('show');
+            btn.setAttribute('aria-expanded', 'false');
+            btn.focus();
+          }
+        });
+      }
+    });
+  </script>

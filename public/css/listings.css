@@ -1,0 +1,144 @@
+/* ============================================================
+   Listings Grid Page — AirClone
+   ============================================================ */
+
+.listings-page {
+  padding: 32px 0 60px;
+  min-height: calc(100vh - var(--nav-h) - 60px);
+}
+
+/* Page heading */
+.page-heading {
+  margin-bottom: 24px;
+}
+.page-heading h1 {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* ---------- Grid ---------- */
+.listings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 28px;
+}
+
+/* ---------- Listing Card ---------- */
+.listing-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.listing-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+.listing-card:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* Image Wrapper */
+.card-img-wrap {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #eee;
+}
+.card-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+.listing-card:hover .card-img-wrap img {
+  transform: scale(1.04);
+}
+
+/* Card Body */
+.card-body {
+  padding: 14px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.card-location {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.card-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+.card-price {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-top: 6px;
+}
+.card-price strong {
+  color: var(--text-primary);
+  font-size: 16px;
+}
+
+/* ---------- Empty State ---------- */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 50vh;
+  text-align: center;
+  padding: 40px 20px;
+}
+.empty-icon {
+  font-size: 3rem;
+  color: var(--text-light);
+}
+.empty-state h2 {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.empty-state p {
+  color: var(--text-secondary);
+  font-size: 15px;
+  max-width: 380px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .listings-grid {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+  }
+}
+@media (max-width: 560px) {
+  .listings-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .card-body { padding: 10px 12px 14px; }
+}
+@media (max-width: 380px) {
+  .listings-grid { grid-template-columns: 1fr; }
+}

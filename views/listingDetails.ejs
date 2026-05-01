@@ -1,0 +1,287 @@
+<%- include('partials/header') %>
+<link rel="stylesheet" href="/css/listingDetail.css">
+
+<main class="detail-page page-enter" role="main">
+  <div class="container">
+
+    <!-- Flash Messages -->
+    <% if (typeof success !== 'undefined' && success && success.length > 0) { %>
+      <div class="flash-msg success" role="alert">
+        <span><i class="fa-solid fa-circle-check"></i> <%= success %></span>
+        <button class="flash-close" onclick="this.parentElement.remove()" aria-label="Close">&times;</button>
+      </div>
+    <% } %>
+    <% if (typeof error !== 'undefined' && error && error.length > 0) { %>
+      <div class="flash-msg error" role="alert">
+        <span><i class="fa-solid fa-exclamation-circle"></i> <%= error %></span>
+        <button class="flash-close" onclick="this.parentElement.remove()" aria-label="Close">&times;</button>
+      </div>
+    <% } %>
+
+    <!-- Back Link -->
+    <a href="/all-listings" class="back-link" aria-label="Back to all listings">
+      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to listings
+    </a>
+
+    <!-- Hero Image -->
+    <div class="detail-hero">
+      <img
+        src="<%= listing.image %>"
+        alt="<%= listing.title %>"
+        loading="eager"
+        onerror="this.src='https://images.pexels.com/photos/259588/pexels-photo-259588.jpeg'"
+      >
+    </div>
+
+    <!-- Content Grid -->
+    <div class="detail-grid">
+
+      <!-- Left Column: Info -->
+      <section class="detail-info" aria-label="Listing details">
+
+        <% if (listing.location || listing.country) { %>
+          <p class="detail-location">
+            <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+            <%= listing.location %><% if (listing.location && listing.country) { %>, <% } %><%= listing.country %>
+          </p>
+        <% } %>
+
+        <h1 class="detail-title"><%= listing.title %></h1>
+
+        <% if (listing.owner) { %>
+          <p class="detail-host">
+            Hosted by <strong><%= listing.owner.username %></strong>
+          </p>
+        <% } %>
+
+        <div class="detail-divider"></div>
+
+        <p class="detail-description"><%= listing.description %></p>
+
+        <div class="detail-divider"></div>
+
+        <!-- Price Box -->
+        <div class="price-box">
+          <div class="price-main">
+            <span class="price-amount">$<%= listing.price.toLocaleString() %></span>
+            <span class="price-unit"> / night</span>
+          </div>
+          <p class="price-note">Taxes and fees may apply</p>
+        </div>
+
+        <!-- Actions: only for the listing owner -->
+        <% if (currentUser && listing.owner && currentUser._id.equals(listing.owner._id)) { %>
+          <div class="detail-actions" role="group" aria-label="Listing actions">
+            <a href="/update-listings/<%= listing._id %>" class="btn btn-secondary">
+              <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Edit Listing
+            </a>
+            <form action="/listings/<%= listing._id %>?_method=DELETE" method="POST" style="margin:0;" id="delete-form">
+              <button type="submit" class="btn btn-danger" id="delete-btn">
+                <i class="fa-solid fa-trash-can" aria-hidden="true"></i> Delete
+              </button>
+            </form>
+          </div>
+        <% } %>
+        
+        <!-- Map Section -->
+        <div class="map-section" id="map-section">
+          <div class="map-header">
+            <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>
+            <h2 class="map-heading">Where you'll be</h2>
+          </div>
+          <% const mapAddress = encodeURIComponent((listing.location || '') + ', ' + (listing.country || '')); %>
+          <p class="map-address">
+            <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+            <%= listing.location %><% if (listing.location && listing.country) { %>, <% } %><%= listing.country %>
+          </p>
+          <div id="listing-map" class="listing-map" aria-label="Map showing listing location"></div>
+        </div>
+
+      </section>
+
+      <!-- Right Column: Comments -->
+      <aside class="detail-comments" aria-label="Comments">
+
+        <h2 class="comments-heading">
+          <i class="fa-solid fa-comments" aria-hidden="true"></i>
+          Reviews &amp; Comments
+        </h2>
+
+        <!-- Comment Form (logged-in only) -->
+        <% if (currentUser) { %>
+          <form
+            action="/listings/<%= listing._id %>/comments"
+            method="POST"
+            class="comment-form"
+            id="comment-form"
+            novalidate
+          >
+            <div class="form-group">
+              <label for="commentText">Leave a comment</label>
+              <textarea
+                id="commentText"
+                name="comment[text]"
+                placeholder="Share your experience..."
+                class="form-control comment-textarea"
+                required
+                rows="4"
+              ></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary comment-submit">
+              <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Post Comment
+            </button>
+          </form>
+        <% } else { %>
+          <div class="login-prompt">
+            <i class="fa-solid fa-lock" aria-hidden="true"></i>
+            <p><a href="/log-in">Log in</a> to leave a comment.</p>
+          </div>
+        <% } %>
+
+        <!-- Comment List -->
+        <div class="comments-list" aria-live="polite">
+          <% if (listing.comments && listing.comments.length > 0) { %>
+            <% listing.comments.forEach(comment => { %>
+              <div class="comment-card">
+                <div class="comment-avatar" aria-hidden="true">
+                  <%= comment.author?.username?.charAt(0).toUpperCase() || '?' %>
+                </div>
+                <div class="comment-body">
+                  <div class="comment-meta">
+                    <strong><%= comment.author?.username || 'Anonymous' %></strong>
+                  </div>
+                  <p class="comment-text"><%= comment.text %></p>
+
+                  <!-- Delete button — only for the comment author -->
+                  <% if (currentUser && currentUser._id.equals(comment.author?._id)) { %>
+                    <form
+                      action="/listings/<%= listing._id %>/comments/<%= comment._id %>?_method=DELETE"
+                      method="POST"
+                      style="margin:0;"
+                    >
+                      <button type="submit" class="comment-delete-btn" aria-label="Delete this comment">
+                        <i class="fa-solid fa-trash-can" aria-hidden="true"></i> Delete
+                      </button>
+                    </form>
+                  <% } %>
+                </div>
+              </div>
+            <% }) %>
+          <% } else { %>
+            <div class="no-comments">
+              <i class="fa-regular fa-comment-dots" aria-hidden="true"></i>
+              <p>No comments yet. Be the first!</p>
+            </div>
+          <% } %>
+        </div>
+
+      </aside>
+    </div>
+
+  </div>
+</main>
+
+<!-- Leaflet & Geoapify Map API -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+     crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+     crossorigin=""></script>
+
+<script>
+  // Passed securely from server via res.locals
+  const MAP_KEY = '<%= mapKey %>';
+  const LISTING_ADDRESS = '<%= (listing.location || '') + ", " + (listing.country || "") %>';
+  const LISTING_TITLE   = '<%= listing.title.replace(/'/g, "&#39;") %>';
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const mapEl = document.getElementById('listing-map');
+    if (!mapEl) return;
+
+    // Use Geoapify Geocoding API to convert city/country to lat/lon
+    fetch(`https://api.geoapify.com/v1/geocode/search?text=${encodeURIComponent(LISTING_ADDRESS)}&apiKey=${MAP_KEY}`)
+      .then(response => response.json())
+      .then(result => {
+        if (result.features && result.features.length > 0) {
+          const lat = result.features[0].geometry.coordinates[1];
+          const lon = result.features[0].geometry.coordinates[0];
+
+          // Initialize Leaflet map
+          const map = L.map('listing-map').setView([lat, lon], 12);
+
+          // Add Geoapify tile layer (using OSM Carto style)
+          L.tileLayer(`https://maps.geoapify.com/v1/tile/osm-carto/{z}/{x}/{y}.png?apiKey=${MAP_KEY}`, {
+            attribution: 'Powered by <a href="https://www.geoapify.com/" target="_blank">Geoapify</a> | <a href="https://openmaptiles.org/" target="_blank">© OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright" target="_blank">© OSM</a>',
+            maxZoom: 20
+          }).addTo(map);
+
+          // Custom Marker Icon (Airbnb theme)
+          const customIcon = L.divIcon({
+            className: 'custom-div-icon',
+            html: `<div style="background-color:#FF385C;width:24px;height:24px;border-radius:50%;border:3px solid white;box-shadow:0 2px 5px rgba(0,0,0,0.3);"></div>`,
+            iconSize: [24, 24],
+            iconAnchor: [12, 12],
+            popupAnchor: [0, -12]
+          });
+
+          // Add marker
+          const marker = L.marker([lat, lon], {icon: customIcon}).addTo(map);
+
+          // Add popup
+          marker.bindPopup(`
+            <div style="font-family:Inter,sans-serif;padding:6px 2px;min-width:150px;">
+              <strong style="font-size:14px;color:#222;">${LISTING_TITLE}</strong>
+              <p style="font-size:12px;color:#717171;margin:4px 0 0;">${LISTING_ADDRESS}</p>
+            </div>
+          `).openPopup();
+
+        } else {
+          // Geocoding failed fallback
+          mapEl.innerHTML = `<div class="map-fallback">
+            <i class="fa-solid fa-map" style="font-size:2rem;color:#FF385C;"></i>
+            <p>Map unavailable for this location.</p>
+          </div>`;
+        }
+      })
+      .catch(error => {
+        console.error('Geocoding error:', error);
+        mapEl.innerHTML = `<div class="map-fallback">
+          <i class="fa-solid fa-map" style="font-size:2rem;color:#FF385C;"></i>
+          <p>Map unavailable for this location.</p>
+        </div>`;
+      });
+  });
+</script>
+
+<script>
+  // Comment textarea shake on empty submit
+  const commentForm = document.getElementById('comment-form');
+  const textArea = document.getElementById('commentText');
+  if (commentForm && textArea) {
+    commentForm.addEventListener('submit', function(e) {
+      if (!textArea.value.trim()) {
+        e.preventDefault();
+        textArea.classList.add('shake-error');
+        textArea.focus();
+        setTimeout(() => textArea.classList.remove('shake-error'), 600);
+        if (window.navigator.vibrate) window.navigator.vibrate(50);
+      }
+    });
+    textArea.addEventListener('input', function() {
+      this.classList.remove('shake-error');
+    });
+  }
+
+  // Delete listing confirmation
+  const deleteForm = document.getElementById('delete-form');
+  if (deleteForm) {
+    deleteForm.addEventListener('submit', function(e) {
+      if (!confirm('Are you sure you want to delete this listing? This cannot be undone.')) {
+        e.preventDefault();
+      }
+    });
+  }
+</script>
+
+<%- include('partials/footer') %>

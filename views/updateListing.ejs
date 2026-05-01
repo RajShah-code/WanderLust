@@ -1,0 +1,111 @@
+<%- include('partials/header') %>
+<link rel="stylesheet" href="/css/forms.css">
+
+<div class="form-page page-enter">
+  <div class="container">
+    <div class="form-card">
+
+      <div class="form-card-header">
+        <h1><i class="fa-solid fa-pen-to-square" style="color:var(--brand);margin-right:10px;"></i>Edit Listing</h1>
+        <p>Update the details for <strong><%= listing.title %></strong>.</p>
+      </div>
+
+      <!-- Current image preview at top -->
+      <% if (listing.image) { %>
+        <div style="margin-bottom:28px; border-radius:var(--radius-md); overflow:hidden; max-height:220px;">
+          <img
+            src="<%= listing.image %>"
+            alt="<%= listing.title %>"
+            style="width:100%; height:220px; object-fit:cover;"
+            onerror="this.style.display='none'"
+          >
+        </div>
+      <% } %>
+
+      <form action="/update-listings/<%= listing._id %>?_method=PUT" method="POST" class="listing-form" novalidate>
+
+        <!-- Title -->
+        <div class="form-group">
+          <label for="title">Property Title <span style="color:var(--brand)">*</span></label>
+          <input
+            type="text"
+            id="title"
+            name="title"
+            class="form-control"
+            value="<%= listing.title %>"
+            required
+            minlength="3"
+          >
+        </div>
+
+        <!-- Description -->
+        <div class="form-group">
+          <label for="description">Description <span style="color:var(--brand)">*</span></label>
+          <textarea
+            id="description"
+            name="description"
+            class="form-control"
+            required
+            minlength="10"
+            rows="5"
+          ><%= listing.description %></textarea>
+        </div>
+
+        <!-- Image URL -->
+        <div class="form-group">
+          <label for="image">Image URL <span style="color:var(--brand)">*</span></label>
+          <input
+            type="text"
+            id="image"
+            name="image"
+            class="form-control"
+            value="<%= listing.image %>"
+            required
+          >
+          <p class="form-hint">Update or paste a new photo URL.</p>
+        </div>
+
+        <!-- Price & Location -->
+        <div class="form-row">
+          <div class="form-group">
+            <label for="price">Price per Night ($) <span style="color:var(--brand)">*</span></label>
+            <input
+              type="number"
+              id="price"
+              name="price"
+              class="form-control"
+              value="<%= listing.price %>"
+              required
+              min="1"
+            >
+          </div>
+          <div class="form-group">
+            <label for="location">City / Location</label>
+            <input
+              type="text"
+              id="location"
+              name="location"
+              class="form-control"
+              value="<%= listing.location %>"
+              placeholder="e.g. Goa"
+            >
+          </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="form-actions">
+          <a href="/listings/<%= listing._id %>" class="btn btn-secondary">
+            <i class="fa-solid fa-xmark"></i> Cancel
+          </a>
+          <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-floppy-disk"></i> Save Changes
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="/js/formValidation.js"></script>
+<%- include('partials/footer') %>
