@@ -10,6 +10,7 @@ const methodOverride = require('method-override');
 const imageLinks = require('./imageLinks.js');
 const flash = require('connect-flash');
 const session = require('express-session');
+const { MongoStore } = require('connect-mongo');
 const passport = require('passport');
 const LocalStrategy = require('passport-local');
 const { isLoggedIn } = require('./middleware.js');
@@ -21,6 +22,11 @@ require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const sessionOptions = {
   secret: process.env.SESSION_SECRET,
+  // Store sessions in MongoDB so logins survive restarts and redeploys
+  store: MongoStore.create({
+    mongoUrl: process.env.MONGO_URL,
+    touchAfter: 24 * 3600
+  }),
   resave: false,
   saveUninitialized: true,
   cookie: {
@@ -270,6 +276,7 @@ app.get('/disclaimer',
   res.render('disclaimer.ejs');
 });
 
-app.listen(8080, () => {
-  console.log('Server is running on port 8080!');
+const PORT = process.env.PORT || 8080;
+app.listen(PORT, () => {
+  console.log(`Server is running on port ${PORT}!`);
 });
