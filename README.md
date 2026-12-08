@@ -6,7 +6,10 @@ A full-stack web application inspired by Airbnb, built with **Node.js**, **Expre
 
 ## 📸 Preview
 
-> **Stack:** Node.js · Express · MongoDB · Mongoose · EJS · Passport.js · Express-Session
+> **Stack:** Node.js · Express · MongoDB · Mongoose · EJS · Passport.js · Leaflet + Geoapify
+
+![StayHaven screenshot](docs/screenshot.png)
+<!-- TODO: add a screenshot at docs/screenshot.png -->
 
 ---
 
@@ -26,12 +29,14 @@ A full-stack web application inspired by Airbnb, built with **Node.js**, **Expre
 
 ## 🗂️ Project Structure
 
+The app follows an MVC-style layout: **Models** (Mongoose schemas in `models/`), **Views** (EJS templates in `views/`), and the controller/route logic, which currently lives in `app.js` with shared auth checks in `middleware.js`.
+
 ```
 Project-4(Airbnb)/
 ├── app.js                  # Main Express app — all routes & server logic
 ├── middleware.js           # Auth & authorization middleware functions
 ├── imageLinks.js           # Pool of fallback Pexels image URLs
-├── .env                    # Environment variables (MongoDB URL, session secret)
+├── .env.example            # Template for the required environment variables
 ├── package.json            # NPM dependencies and project metadata
 │
 ├── models/
@@ -47,19 +52,14 @@ Project-4(Airbnb)/
 │   ├── updateListing.ejs   # Form to update an existing listing
 │   ├── newUser.ejs         # Sign-up page
 │   ├── user.ejs            # Login page
-│   ├── settings.ejs        # Placeholder settings page
+│   ├── settings.ejs        # Placeholder settings page (no route yet)
+│   ├── disclaimer.ejs      # Disclaimer / privacy / terms page
 │   └── partials/
 │       ├── header.ejs      # Sticky navbar with search bar & user dropdown
 │       └── footer.ejs      # Site footer
 │
 ├── public/
-│   ├── css/
-│   │   ├── header.css
-│   │   ├── footer.css
-│   │   ├── listing.css
-│   │   ├── listingDetails.css
-│   │   ├── newListing.css
-│   │   └── updateListings.css
+│   ├── css/                # Page and component stylesheets
 │   └── js/
 │       └── formValidation.js   # Client-side form validation for listing forms
 │
@@ -77,13 +77,14 @@ Project-4(Airbnb)/
 ### Prerequisites
 
 - [Node.js](https://nodejs.org/) (v18+)
-- [MongoDB](https://www.mongodb.com/) (local instance running)
+- [MongoDB](https://www.mongodb.com/) (local instance or MongoDB Atlas)
+- A free [Geoapify](https://www.geoapify.com/) API key (for the listing map)
 
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/your-username/airbnb-clone.git
-cd airbnb-clone
+git clone https://github.com/RajShah-code/Airbnb.git
+cd Airbnb
 ```
 
 ### 2. Install Dependencies
@@ -94,22 +95,28 @@ npm install
 
 ### 3. Configure Environment Variables
 
-Create a `.env` file in the root directory and add the following keys:
+Copy the example file and fill in your own values:
 
-```env
-MONGO_URL=mongodb://localhost:27017/airbnb
-SESSION_SECRET=YourStrongSecretKeyHere
-MAP_KEY="https://api.geoapify.com/v1/geocode/search?text=...&apiKey=YOUR_GEOAPIFY_API_KEY"
+```bash
+cp .env.example .env
 ```
+
+| Variable | Purpose |
+|---|---|
+| `MONGO_URL` | MongoDB connection string |
+| `SESSION_SECRET` | Secret used to sign the session cookie |
+| `MAP_KEY` | Geoapify API key for geocoding and map tiles |
 
 > **Note on `MAP_KEY`:** You can either provide just the API key or the entire Geoapify URL string; the application will automatically extract the key.
 
 ### 4. Seed the Database (Optional)
 
-To populate the database with sample listings, run:
+To populate the database with sample listings, run the seed script from inside the `init/` folder (it loads `../.env`):
 
 ```bash
-node init/addData.js
+cd init
+node addData.js
+cd ..
 ```
 
 ### 5. Start the Server
@@ -174,7 +181,7 @@ The app will be live at: **[http://localhost:8080](http://localhost:8080)**
 - Passwords are **never stored in plain text** — hashing and salting is handled automatically by `passport-local-mongoose`.
 - Sessions persist for **3 days** by default (configurable via `sessionOptions`).
 - Protected routes redirect unauthenticated users to `/log-in` and restore the original destination after login via `saveRedirectUrl` middleware.
-- **`isAuthor`** middleware (in `middleware.js`) currently only checks authentication, **not actual listing ownership** — see Bug Report below.
+- **`isAuthor`** middleware (in `middleware.js`) verifies that the logged-in user owns the listing before allowing edits or deletion.
 - **`isCommentAuthor`** middleware correctly verifies that the logged-in user is the comment's author before allowing deletion.
 
 ---
@@ -184,7 +191,7 @@ The app will be live at: **[http://localhost:8080](http://localhost:8080)**
 The `init/` folder contains a seed script to quickly populate your database:
 
 ```bash
-node init/addData.js
+cd init && node addData.js
 ```
 
 This inserts all entries from `init/sampleData.js` into the `listings` collection. It then automatically closes the MongoDB connection. Note that seeded listings will have no `owner` field, which may affect edit/delete visibility on the UI.
@@ -194,7 +201,7 @@ This inserts all entries from `init/sampleData.js` into the `listings` collectio
 ## 🛡️ Security Notes
 
 - The `SESSION_SECRET` in `.env` **must be changed** before any production deployment.
-- The `.env` file should **never be committed to version control** (add it to `.gitignore`).
+- The `.env` file is listed in `.gitignore` and is never committed; use `.env.example` as the template.
 - The session cookie is set with `httpOnly: true` to mitigate XSS attacks.
 
 ---
