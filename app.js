@@ -42,6 +42,7 @@ app.set('view engine', 'ejs');
 
 // Image helpers available in every view (resized CDN URLs + srcset)
 Object.assign(app.locals, require('./utils/images.js'));
+const { parseListingFilters, filterUrl, SORTS } = require('./utils/listingFilters.js');
 app.use(methodOverride('_method'));
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.urlencoded({ extended: true }));
@@ -96,12 +97,29 @@ app.get('/', async (req, res) => {
   res.render('home.ejs', { listings });
 });
 
-app.get('/all-listings', (req, res) => {
-  listing.find({})
-    .then((listings) => {
-      res.render('allListings.ejs', { listings, pageTitle: 'Places to stay' });
-    })
-    .catch(err => console.log(err));
+// All stays, with optional search, country, price range and sort (see utils/listingFilters.js)
+app.get('/all-listings', async (req, res) => {
+  const { filter, sort, state, activeCount } = parseListingFilters(req.query);
+  try {
+    const [listings, total, countries] = await Promise.all([
+      listing.find(filter).sort(sort),
+      listing.countDocuments({}),
+      listing.distinct('country'),
+    ]);
+    res.render('allListings.ejs', {
+      listings,
+      total,
+      countries: countries.filter(Boolean).sort((a, b) => a.localeCompare(b)),
+      filters: state,
+      activeCount,
+      filterUrl,
+      SORTS,
+      pageTitle: state.q ? `Results for ${state.q}` : 'All stays',
+    });
+  } catch (err) {
+    console.error('Error loading listings:', err);
+    res.status(500).render('notFound.ejs', { pageTitle: 'Something went wrong' });
+  }
 });
 
 app.get('/new-listing', isLoggedIn, (req, res) => {
@@ -276,17 +294,9 @@ app.post('/log-out', (req, res, next) => {
   });
 });
 
-//logic to get the searched listing
+// Old search URL: search now lives on All stays, so forward old links there
 app.get('/search', (req, res) => {
-  const { query } = req.query;
-  const searchQuery = (query || '').trim();
-  // Escape regex special characters so searches like "c++" don't throw
-  const pattern = searchQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  listing.find({ title: { $regex: pattern, $options: 'i' } })
-    .then((listings) => {
-      res.render('allListings.ejs', { listings, searchQuery, pageTitle: searchQuery ? `Results for ${searchQuery}` : 'Places to stay' });
-    })
-    .catch(err => console.log(err));
+  res.redirect(301, filterUrl(parseListingFilters(req.query).state));
 
 });
 

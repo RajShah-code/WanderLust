@@ -122,6 +122,26 @@
     }, 0);
   }));
 
+  // ---------- Filters ----------
+  // Dropdowns apply straight away; text and price fields apply with the button or Enter
+  const filters = $('[data-filters]');
+  if (filters) {
+    const toggle = $('[data-filters-toggle]');
+    if (toggle) toggle.addEventListener('click', () => {
+      const open = !filters.classList.contains('is-open');
+      filters.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      if (open) $('input, select', filters).focus();
+    });
+    $$('[data-autosubmit]', filters).forEach((sel) => sel.addEventListener('change', () => filters.requestSubmit()));
+    // Drop empty fields so URLs stay short and shareable (/all-listings?country=India)
+    filters.addEventListener('formdata', (e) => {
+      for (const [k, v] of Array.from(e.formData.entries())) {
+        if (v === '' || (k === 'sort' && v === 'new')) e.formData.delete(k);
+      }
+    });
+  }
+
   // ---------- Navigation feedback ----------
   // Progress bar for any same-site page change, so slow responses never feel frozen
   const bar = document.createElement('div');
@@ -155,7 +175,7 @@
       if (e.defaultPrevented) return;
       startProgress();
       const action = new URL(e.target.action, location.href).pathname;
-      if (action === '/search') { showSkeleton(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      if (action === '/all-listings') { showSkeleton(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
     }, 0);
   });
 

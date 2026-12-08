@@ -19,10 +19,13 @@ WanderLust is a full-stack rental listing web app inspired by Airbnb, built with
 - 🏡 **Listing Management** — Create, view, update, and delete property listings
 - 💬 **Comments System** — Add and delete comments on individual listings
 - 🗺️ **Interactive Maps** — View exact listing locations using open-source **Leaflet** maps and the **Geoapify Geocoding API**
-- 🔍 **Search Functionality** — Search listings by title (case-insensitive)
+- 🔍 **Search and filters** — Search by name, town or country; filter by country and nightly price range; sort by newest or price. Every filtered view has its own shareable URL
 - 🖼️ **Auto Image Assignment** — Fallback to a curated pool of Pexels images when no image URL is provided
 - 🔒 **Authorization Guards** — Only the listing/comment author can edit or delete their own content
 - 📱 **Responsive, accessible UI** — Works down to phone widths, with a skip link, visible keyboard focus and reduced-motion support
+- ⚡ **Fast loading** — Listing photos are requested at the size they're shown (WebP/AVIF via the image CDN), fonts and icons don't block rendering, and the map loads only when it scrolls into view
+- ✨ **Loading states and motion** — Skeleton placeholders for photos, the map and the results grid, a navigation progress bar and subtle scroll reveals
+- 👀 **Live listing preview** — The create and edit forms show the listing card updating as you type
 - 🧭 **Helpful empty and error states** — Clear messages for empty search results and a custom 404 page
 - 🔔 **Flash Messages** — Success and error notifications on key user actions
 
@@ -36,6 +39,9 @@ The app follows an MVC-style layout: **Models** (Mongoose schemas in `models/`),
 WanderLust/
 ├── app.js                  # Main Express app — all routes & server logic
 ├── middleware.js           # Auth & authorization middleware functions
+├── utils/
+│   ├── listingFilters.js   # Turns All stays query params into a Mongo filter and sort
+│   └── images.js           # Builds resized image URLs and srcsets for the views
 ├── imageLinks.js           # Pool of fallback Pexels image URLs
 ├── .env.example            # Template for the required environment variables
 ├── package.json            # NPM dependencies and project metadata
@@ -48,7 +54,7 @@ WanderLust/
 ├── views/
 │   ├── home.ejs            # Home page with search and the latest listings
 │   ├── notFound.ejs        # Custom 404 page
-│   ├── allListings.ejs     # Grid of all listings with search results & flash messages
+│   ├── allListings.ejs     # All stays: search, filters, results grid
 │   ├── listingDetails.ejs  # Single listing detail page with comments
 │   ├── newListing.ejs      # Form to create a new listing
 │   ├── updateListing.ejs   # Form to update an existing listing
@@ -57,12 +63,17 @@ WanderLust/
 │   ├── settings.ejs        # Placeholder settings page (no route yet)
 │   ├── disclaimer.ejs      # Disclaimer / privacy / terms page
 │   └── partials/
-│       ├── header.ejs      # Sticky navbar with search bar & user dropdown
-│       └── footer.ejs      # Site footer
+│       ├── header.ejs      # Sticky header with search and account menu
+│       ├── footer.ejs      # Site footer
+│       ├── card.ejs        # Listing card used on the home and All stays pages
+│       ├── listingForm.ejs # Shared create/edit form with live card preview
+│       └── flash.ejs       # Success and error messages
 │
 ├── public/
-│   ├── css/                # Page and component stylesheets
+│   ├── css/
+│   │   └── wl.css          # The whole design system and page styles
 │   └── js/
+│       ├── wl.js           # Menus, filters, skeletons, previews and scroll reveals
 │       └── formValidation.js   # Client-side form validation for listing forms
 │
 ├── init/
@@ -142,8 +153,8 @@ The app will be live at: **[http://localhost:8080](http://localhost:8080)**
 | Method | Route | Description | Auth Required |
 |--------|-------|-------------|:---:|
 | `GET` | `/` | Home page | ❌ |
-| `GET` | `/all-listings` | View all listings | ❌ |
-| `GET` | `/search?query=` | Search listings by title | ❌ |
+| `GET` | `/all-listings?q=&country=&min=&max=&sort=` | Search, filter and sort stays (all parameters optional) | ❌ |
+| `GET` | `/search?query=` | Old search URL, redirects to `/all-listings` | ❌ |
 | `GET` | `/listings/:id` | View single listing details | ❌ |
 | `GET` | `/new-listing` | New listing form | ✅ |
 | `POST` | `/new-listing` | Create a new listing | ✅ |
@@ -173,7 +184,8 @@ The app will be live at: **[http://localhost:8080](http://localhost:8080)**
 | **Maps & Geocoding** | Leaflet.js + Geoapify API |
 | **Flash Messages** | connect-flash |
 | **HTTP Overrides** | method-override (PUT/DELETE from forms) |
-| **Icons** | Font Awesome 6 |
+| **Icons** | Phosphor Icons |
+| **Fonts** | Big Shoulders Display, Instrument Sans, IBM Plex Mono |
 | **Env Config** | dotenv |
 
 ---

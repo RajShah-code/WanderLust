@@ -1,33 +1,106 @@
 <%- include('partials/header') %>
 
-<% const q = typeof searchQuery !== 'undefined' ? searchQuery : ''; %>
-<% const hostHref = '/new-listing'; /* logged-out visitors are sent to log in and brought back */ %>
-<% const hostLabel = 'List a stay'; %>
+<%
+  const f = filters;
+  const hostHref = '/new-listing'; // logged-out visitors are sent to log in and brought back
+  const filtered = activeCount > 0;
+  const fmt = (n) => '$' + Number(n).toLocaleString();
+  // Show the country as stored (e.g. "India"), even if the URL says "india"
+  const countryLabel = f.country ? (countries.find(c => c.toLowerCase() === f.country.toLowerCase()) || f.country) : '';
+%>
 
 <main id="main" class="wrap" data-list-page>
   <%- include('partials/flash') %>
 
   <div class="page-head">
     <div>
-      <% if (q) { %>
-        <h1>Results for “<%= q %>”</h1>
-        <p><span class="num"><%= listings.length %></span> <%= listings.length === 1 ? 'stay matches' : 'stays match' %>. <a class="link" href="/all-listings">Clear search</a></p>
+      <% if (f.q) { %>
+        <h1>Results for “<%= f.q %>”</h1>
+      <% } else if (f.country) { %>
+        <h1>Stays in <%= countryLabel %></h1>
       <% } else { %>
         <h1>All stays</h1>
-        <p><span class="num"><%= listings.length %></span> <%= listings.length === 1 ? 'place' : 'places' %> listed by WanderLust hosts. Open one to see photos, the map and guest comments.</p>
       <% } %>
+      <p>
+        <% if (filtered) { %>
+          Showing <span class="num"><%= listings.length %></span> of <span class="num"><%= total %></span> stays.
+        <% } else { %>
+          <span class="num"><%= total %></span> <%= total === 1 ? 'place' : 'places' %> listed by WanderLust hosts. Open one to see photos, the map and guest comments.
+        <% } %>
+      </p>
     </div>
-    <div class="page-head-actions">
-      <form class="inline-search" action="/search" method="GET" role="search">
-        <label for="list-q" class="sr-only">Search stays by name</label>
-        <input class="input" id="list-q" type="search" name="query" placeholder="Search by name" value="<%= q %>" autocomplete="off">
-        <button class="btn btn-ink" type="submit"><i class="ph ph-magnifying-glass" aria-hidden="true"></i><span class="sr-only">Search</span></button>
-      </form>
-      <a class="btn btn-board" href="<%= hostHref %>"><i class="ph ph-plus" aria-hidden="true"></i>List a stay</a>
-    </div>
+    <a class="btn btn-board" href="<%= hostHref %>"><i class="ph ph-plus" aria-hidden="true"></i>List a stay</a>
   </div>
 
-  <%# Shown by wl.js while the next search or list is loading %>
+  <!-- Filters: a plain GET form, so every filtered view has a shareable URL and works without JS -->
+  <button class="btn btn-line filters-toggle" type="button" aria-expanded="false" aria-controls="filters" data-filters-toggle>
+    <i class="ph ph-sliders-horizontal" aria-hidden="true"></i>Filters<% if (activeCount) { %> <span class="filters-count num"><%= activeCount %></span><% } %>
+  </button>
+  <form class="filters" id="filters" action="/all-listings" method="GET" role="search" aria-label="Filter stays" data-filters>
+    <div class="filter filter--search">
+      <label for="f-q">Search</label>
+      <div class="filter-input">
+        <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+        <input class="input" id="f-q" type="search" name="q" value="<%= f.q %>" placeholder="Name, town or country" autocomplete="off" maxlength="60">
+      </div>
+    </div>
+
+    <div class="filter">
+      <label for="f-country">Country</label>
+      <select class="input" id="f-country" name="country" data-autosubmit>
+        <option value="">Any country</option>
+        <% countries.forEach(c => { %>
+          <option value="<%= c %>"<%= f.country && f.country.toLowerCase() === c.toLowerCase() ? ' selected' : '' %>><%= c %></option>
+        <% }) %>
+      </select>
+    </div>
+
+    <fieldset class="filter filter--price">
+      <legend>Price per night (USD)</legend>
+      <div class="price-pair">
+        <label class="sr-only" for="f-min">Minimum price</label>
+        <input class="input num" id="f-min" type="number" name="min" min="0" step="50" inputmode="numeric" placeholder="Min" value="<%= f.min !== null ? f.min : '' %>">
+        <span aria-hidden="true">–</span>
+        <label class="sr-only" for="f-max">Maximum price</label>
+        <input class="input num" id="f-max" type="number" name="max" min="0" step="50" inputmode="numeric" placeholder="Max" value="<%= f.max !== null ? f.max : '' %>">
+      </div>
+    </fieldset>
+
+    <div class="filter">
+      <label for="f-sort">Sort by</label>
+      <select class="input" id="f-sort" name="sort" data-autosubmit>
+        <% Object.entries(SORTS).forEach(([key, s]) => { %>
+          <option value="<%= key %>"<%= f.sort === key ? ' selected' : '' %>><%= s.label %></option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div class="filter filter--actions">
+      <button class="btn btn-ink" type="submit">Apply</button>
+      <% if (filtered || f.sort !== 'new') { %>
+        <a class="btn btn-line" href="/all-listings">Reset</a>
+      <% } %>
+    </div>
+  </form>
+
+  <% if (filtered) { %>
+    <ul class="chips" aria-label="Active filters">
+      <% if (f.q) { %>
+        <li><a class="chip" href="<%= filterUrl(f, { q: '' }) %>" aria-label="Remove search “<%= f.q %>”">“<%= f.q %>”<i class="ph ph-x" aria-hidden="true"></i></a></li>
+      <% } %>
+      <% if (f.country) { %>
+        <li><a class="chip" href="<%= filterUrl(f, { country: '' }) %>" aria-label="Remove country <%= countryLabel %>"><%= countryLabel %><i class="ph ph-x" aria-hidden="true"></i></a></li>
+      <% } %>
+      <% if (f.min !== null || f.max !== null) { %>
+        <li><a class="chip" href="<%= filterUrl(f, { min: null, max: null }) %>" aria-label="Remove price range">
+          <%= f.min !== null && f.max !== null ? fmt(f.min) + ' – ' + fmt(f.max) : (f.min !== null ? 'From ' + fmt(f.min) : 'Up to ' + fmt(f.max)) %>
+          <i class="ph ph-x" aria-hidden="true"></i></a></li>
+      <% } %>
+      <li><a class="chip chip--clear" href="<%= filterUrl({ sort: f.sort }) %>">Clear all</a></li>
+    </ul>
+  <% } %>
+
+  <%# Shown by wl.js while the next list is loading %>
   <div class="grid skeleton-grid" aria-hidden="true">
     <% for (let k = 0; k < 8; k++) { %>
       <div class="skeleton-card">
@@ -41,25 +114,25 @@
 
   <% if (listings.length === 0) { %>
     <div class="empty" style="margin-bottom:96px">
-      <span class="board board--md"><%= q ? 'No match' : 'No stays' %></span>
-      <% if (q) { %>
-        <h2>Nothing called “<%= q %>”</h2>
-        <p>Search matches listing names only. Try one word, like “villa” or “cabin”.</p>
+      <span class="board board--md"><%= filtered ? 'No match' : 'No stays' %></span>
+      <% if (filtered) { %>
+        <h2>No stays match these filters</h2>
+        <p>Try a wider price range, another country, or a shorter search word.</p>
         <div class="empty-actions">
-          <a class="btn btn-ink" href="/all-listings">Show all stays</a>
+          <a class="btn btn-ink" href="/all-listings">Clear filters</a>
           <a class="btn btn-line" href="<%= hostHref %>">List your own place</a>
         </div>
       <% } else { %>
         <h2>No one has listed a stay yet</h2>
         <p>Add the first one. It shows up here straight away.</p>
-        <div class="empty-actions"><a class="btn btn-board" href="<%= hostHref %>"><i class="ph ph-plus" aria-hidden="true"></i><%= hostLabel %></a></div>
+        <div class="empty-actions"><a class="btn btn-board" href="<%= hostHref %>"><i class="ph ph-plus" aria-hidden="true"></i>List a stay</a></div>
       <% } %>
     </div>
   <% } else { %>
     <div class="grid">
       <% listings.forEach((listing, i) => { %>
         <%- include('partials/card', { listing, priority: i < 4 }) %>
-        <% if (i === Math.min(5, listings.length - 1)) { %>
+        <% if (!filtered && i === Math.min(5, listings.length - 1)) { %>
           <%# Host tile sits in the grid after the 6th stay (or after the last one on short lists) %>
           <a class="host-tile on-rail" href="<%= hostHref %>">
             <span class="board board--md">Your town</span>
@@ -67,7 +140,7 @@
               <h2>Your place could be next on this list</h2>
               <p>Add a title, a photo link and a price. It takes about a minute.</p>
             </div>
-            <span class="host-tile-cta"><%= hostLabel %> <i class="ph ph-arrow-right" aria-hidden="true"></i></span>
+            <span class="host-tile-cta">List a stay <i class="ph ph-arrow-right" aria-hidden="true"></i></span>
           </a>
         <% } %>
       <% }) %>
@@ -75,16 +148,16 @@
 
     <section class="end-band" aria-labelledby="end-title">
       <div>
-        <h2 id="end-title"><%= q ? 'Not what you were after?' : 'That’s every stay for now' %></h2>
-        <p><%= q ? 'Browse the full list, or try a different word.' : 'New places appear here as soon as hosts publish them.' %></p>
+        <h2 id="end-title"><%= filtered ? 'Not quite right?' : 'That’s every stay for now' %></h2>
+        <p><%= filtered ? 'Loosen a filter, or browse the full list.' : 'New places appear here as soon as hosts publish them.' %></p>
       </div>
       <div class="end-band-actions">
-        <% if (q) { %>
+        <% if (filtered) { %>
           <a class="btn btn-ink" href="/all-listings">Browse all stays</a>
         <% } else { %>
           <a class="btn btn-line" href="#main">Back to top</a>
         <% } %>
-        <a class="btn btn-board" href="<%= hostHref %>"><i class="ph ph-plus" aria-hidden="true"></i><%= hostLabel %></a>
+        <a class="btn btn-board" href="<%= hostHref %>"><i class="ph ph-plus" aria-hidden="true"></i>List a stay</a>
       </div>
     </section>
   <% } %>

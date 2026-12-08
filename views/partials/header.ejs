@@ -38,11 +38,11 @@
       <a href="/" class="logo" aria-label="WanderLust, home"><span class="board">WanderLust</span></a>
 
       <% if (!['/', '/all-listings', '/search'].includes(currentPath)) { %>
-        <form class="nav-search" action="/search" method="GET" role="search">
+        <form class="nav-search" action="/all-listings" method="GET" role="search">
           <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
-          <label for="nav-q" class="sr-only">Search stays by name</label>
-          <input id="nav-q" type="search" name="query" placeholder="Search stays" autocomplete="off"
-            value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>">
+          <label for="nav-q" class="sr-only">Search stays by name or place</label>
+          <input id="nav-q" type="search" name="q" placeholder="Search stays" autocomplete="off"
+            value="">
           <button type="submit">Search</button>
         </form>
       <% } %>

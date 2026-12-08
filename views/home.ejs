@@ -7,11 +7,11 @@
         <h1 id="hero-title" class="hero-title">Where to<br>next?</h1>
         <p class="hero-lede">Homes listed by people who live near them. Read what guests said, check the map, then go.</p>
 
-        <form class="hero-search" action="/search" method="GET" role="search">
+        <form class="hero-search" action="/all-listings" method="GET" role="search">
           <label for="hero-q">
             <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
-            <span class="sr-only">Search stays by name</span>
-            <input id="hero-q" type="search" name="query" placeholder="Search by name, like “cabin”" autocomplete="off">
+            <span class="sr-only">Search stays by name or place</span>
+            <input id="hero-q" type="search" name="q" placeholder="Try “cabin”, “Goa” or “villa”" autocomplete="off">
           </label>
           <button type="submit" class="btn btn-ink">Search</button>
         </form>
