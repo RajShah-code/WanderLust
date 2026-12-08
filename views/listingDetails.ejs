@@ -10,9 +10,11 @@
   <a class="back" href="/all-listings"><i class="ph ph-arrow-left" aria-hidden="true"></i>All stays</a>
 
   <div class="detail">
-    <div class="detail-photo">
-      <img src="<%= listing.image %>" alt="<%= listing.title %>"
-        onerror="this.onerror=null;this.src='https://images.pexels.com/photos/259588/pexels-photo-259588.jpeg'">
+    <div class="detail-photo skeleton">
+      <img src="<%= imgSrc(listing.image, 1280) %>" srcset="<%= imgSrcset(listing.image, [640, 960, 1280, 1600]) %>"
+        sizes="(max-width: 900px) 92vw, 740px" width="1280" height="960" alt="<%= listing.title %>"
+        fetchpriority="high" decoding="async" onload="this.classList.add('is-loaded')"
+        onerror="this.onerror=null;this.removeAttribute('srcset');this.src='<%= IMG_FALLBACK %>'">
     </div>
 
     <aside class="ticket" aria-label="Stay summary">
@@ -55,8 +57,8 @@
       <section class="map-block" aria-labelledby="map-title">
         <h2 id="map-title" style="font-size:22px;margin-bottom:6px">Where it is</h2>
         <% if (place) { %><p class="map-place"><i class="ph ph-map-pin" aria-hidden="true"></i><%= place %></p><% } %>
-        <div id="listing-map" class="map" role="region" aria-label="Map of <%= place || 'the listing location' %>">
-          <div class="map-fallback"><i class="ph ph-map-trifold" aria-hidden="true"></i><p>Loading map…</p></div>
+        <div id="listing-map" class="map skeleton" role="region" aria-label="Map of <%= place || 'the listing location' %>">
+          <span class="sr-only">Loading map</span>
         </div>
       </section>
     </div>
@@ -100,41 +102,69 @@
   </div>
 </main>
 
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-  integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
   (() => {
     // Values are JSON-encoded with "<" escaped, so user content can't break out of this script
-    const MAP_KEY = <%- JSON.stringify(mapKey || '').replace(/</g, '\\u003c') %>;
-    const PLACE = <%- JSON.stringify(place).replace(/</g, '\\u003c') %>;
+    <% const safeJson = (v) => JSON.stringify(v).replace(/</g, String.fromCharCode(92) + 'u003c'); %>
+    const MAP_KEY = <%- safeJson(mapKey || '') %>;
+    const PLACE = <%- safeJson(place) %>;
     const el = document.getElementById('listing-map');
     const fail = (msg) => {
+      el.classList.remove('skeleton');
       el.innerHTML = '<div class="map-fallback"><i class="ph ph-map-trifold" aria-hidden="true"></i><p></p></div>';
       el.querySelector('p').textContent = msg;
     };
     if (!PLACE) return fail('No location was given for this stay.');
-    if (!MAP_KEY || typeof L === 'undefined') return fail('The map isn’t available right now.');
+    if (!MAP_KEY) return fail('The map isn’t available right now.');
 
-    fetch('https://api.geoapify.com/v1/geocode/search?text=' + encodeURIComponent(PLACE) + '&apiKey=' + MAP_KEY)
-      .then(r => r.json())
-      .then(data => {
+    // Leaflet (~150 KB) only loads when the map is about to scroll into view
+    const loadLeaflet = () => new Promise((resolve, reject) => {
+      if (window.L) return resolve(window.L);
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';
+      css.integrity = 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
+      css.crossOrigin = '';
+      document.head.appendChild(css);
+      const js = document.createElement('script');
+      js.src = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';
+      js.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
+      js.crossOrigin = '';
+      js.onload = () => resolve(window.L);
+      js.onerror = reject;
+      document.head.appendChild(js);
+    });
+
+    const start = () => Promise.all([
+      loadLeaflet(),
+      fetch('https://api.geoapify.com/v1/geocode/search?limit=1&text=' + encodeURIComponent(PLACE) + '&apiKey=' + MAP_KEY).then(r => r.json())
+    ]).then(([L, data]) => {
         const f = data.features && data.features[0];
         if (!f) return fail('We couldn’t find “' + PLACE + '” on the map.');
         const [lon, lat] = f.geometry.coordinates;
         el.innerHTML = '';
-        const map = L.map(el, { scrollWheelZoom: false }).setView([lat, lon], 11);
-        L.tileLayer('https://maps.geoapify.com/v1/tile/positron/{z}/{x}/{y}.png?apiKey=' + MAP_KEY, {
+        const map = L.map(el, { scrollWheelZoom: false, fadeAnimation: true }).setView([lat, lon], 11);
+        const tiles = L.tileLayer('https://maps.geoapify.com/v1/tile/positron/{z}/{x}/{y}.png?apiKey=' + MAP_KEY, {
           maxZoom: 20,
           attribution: 'Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener">Geoapify</a> | © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
         }).addTo(map);
+        // Keep the shimmer until the first tiles have actually drawn
+        tiles.once('load', () => el.classList.remove('skeleton'));
         L.marker([lat, lon], {
           icon: L.divIcon({ className: '', html: '<div class="map-pin"></div>', iconSize: [22, 22], iconAnchor: [11, 11] }),
           title: PLACE
         }).addTo(map);
       })
       .catch(() => fail('The map couldn’t load. Check your connection and refresh.'));
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some(e => e.isIntersecting)) { io.disconnect(); start(); }
+      }, { rootMargin: '400px 0px' });
+      io.observe(el);
+    } else {
+      start();
+    }
   })();
 </script>
 

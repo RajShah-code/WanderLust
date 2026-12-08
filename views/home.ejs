@@ -58,7 +58,7 @@
       </div>
       <div class="feature-grid">
         <% listings.slice(0, 5).forEach(listing => { %>
-          <%- include('partials/card', { listing }) %>
+          <%- include('partials/card', { listing, priority: false }) %>
         <% }) %>
       </div>
     </section>
@@ -66,9 +66,12 @@
 
   <section class="section wrap" aria-labelledby="host-title">
     <div class="host">
-      <div class="host-photo">
-        <img src="https://images.unsplash.com/photo-1600585152220-90363fe7e115?w=1400&auto=format&fit=crop&q=70"
-          alt="Bright living room with tall windows and wooden floors" loading="lazy">
+      <div class="host-photo skeleton">
+        <img src="<%= imgSrc('https://images.unsplash.com/photo-1600585152220-90363fe7e115', 960) %>"
+          srcset="<%= imgSrcset('https://images.unsplash.com/photo-1600585152220-90363fe7e115') %>"
+          sizes="(max-width: 900px) 92vw, 600px" width="960" height="768"
+          alt="Bright living room with tall windows and wooden floors" loading="lazy" decoding="async"
+          onload="this.classList.add('is-loaded')">
       </div>
       <div>
         <h2 id="host-title">Got a spare room, a cabin or a whole house?</h2>

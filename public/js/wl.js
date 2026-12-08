@@ -19,7 +19,11 @@
   }
 
   // Dismissible flash messages
-  $$('[data-dismiss]').forEach((b) => b.addEventListener('click', () => b.closest('.flash').remove()));
+  $$('[data-dismiss]').forEach((b) => b.addEventListener('click', () => {
+    const f = b.closest('.flash');
+    f.classList.add('is-leaving');
+    setTimeout(() => f.remove(), 200);
+  }));
 
   // Password show/hide
   $$('[data-pw-toggle]').forEach((b) => {
@@ -55,7 +59,16 @@
   // Live card preview on the listing forms
   const form = $('[data-preview-form]');
   if (form) {
-    const fallback = 'https://images.pexels.com/photos/259588/pexels-photo-259588.jpeg';
+    const fallback = 'https://images.pexels.com/photos/259588/pexels-photo-259588.jpeg?auto=compress&cs=tinysrgb&w=640';
+    // Ask Unsplash/Pexels for a small version so the preview doesn't pull a 10 MB original
+    const small = (url) => {
+      try {
+        const u = new URL(url);
+        if (u.hostname === 'images.unsplash.com') { u.searchParams.set('w', '640'); u.searchParams.set('q', '70'); u.searchParams.set('auto', 'format'); }
+        if (u.hostname === 'images.pexels.com') { u.searchParams.set('auto', 'compress'); u.searchParams.set('cs', 'tinysrgb'); u.searchParams.set('w', '640'); }
+        return u.toString();
+      } catch (e) { return url; }
+    };
     const p = {
       img: $('[data-p-img]'), title: $('[data-p-title]'), place: $('[data-p-place]'),
       country: $('[data-p-country]'), price: $('[data-p-price]'),
@@ -69,7 +82,7 @@
       const n = parseFloat(val('price'));
       p.price.textContent = '$' + (n > 0 ? n.toLocaleString() : '0');
       const src = val('image');
-      if (src && /^https?:\/\//.test(src)) p.img.src = src;
+      if (src && /^https?:\/\//.test(src)) { if (p.img.dataset.typed !== src) { p.img.dataset.typed = src; p.img.src = small(src); } }
       else if (!src && !p.img.dataset.original) p.img.src = fallback;
       else if (!src) p.img.src = p.img.dataset.original;
     };
@@ -108,4 +121,64 @@
       if (b) { b.classList.add('is-loading'); b.setAttribute('aria-busy', 'true'); }
     }, 0);
   }));
+
+  // ---------- Navigation feedback ----------
+  // Progress bar for any same-site page change, so slow responses never feel frozen
+  const bar = document.createElement('div');
+  bar.className = 'nav-progress';
+  bar.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(bar);
+  const startProgress = () => { bar.classList.remove('is-active'); void bar.offsetWidth; bar.classList.add('is-active'); };
+  window.addEventListener('pageshow', () => bar.classList.remove('is-active'));
+
+  // Skeleton grid on list pages while the next list is loading
+  const listPage = $('[data-list-page]');
+  const showSkeleton = () => {
+    if (!listPage) return;
+    listPage.classList.add('is-pending');
+    const msg = $('[data-pending-msg]'); if (msg) msg.textContent = 'Loading stays';
+  };
+  window.addEventListener('pageshow', () => listPage && listPage.classList.remove('is-pending'));
+
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (a.target === '_blank' || a.hasAttribute('download')) return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || (url.pathname === location.pathname && url.search === location.search)) return;
+    startProgress();
+    if (url.pathname === '/all-listings' || url.pathname === '/search') showSkeleton();
+  });
+  document.addEventListener('submit', (e) => {
+    // Wait a tick so validation handlers can cancel first
+    setTimeout(() => {
+      if (e.defaultPrevented) return;
+      startProgress();
+      const action = new URL(e.target.action, location.href).pathname;
+      if (action === '/search') { showSkeleton(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    }, 0);
+  });
+
+  // ---------- Scroll reveal ----------
+  // Only for things below the fold at load; what's already visible never blinks
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    const targets = $$('.grid:not(.skeleton-grid) > *, .feature-grid > *, .section-head, .host > *, .end-band, .prose, .map-block, .panel');
+    let row = 0, lastTop = null;
+    targets.forEach((el) => {
+      const top = el.getBoundingClientRect().top;
+      if (top < window.innerHeight) return;
+      // Stagger items that share a row
+      row = (lastTop !== null && Math.abs(top - lastTop) < 4) ? row + 1 : 0;
+      lastTop = top;
+      el.style.setProperty('--d', String(Math.min(row, 4)));
+      el.classList.add('reveal');
+      io.observe(el);
+    });
+  }
 })();

@@ -4,7 +4,7 @@
 <% const hostHref = '/new-listing'; /* logged-out visitors are sent to log in and brought back */ %>
 <% const hostLabel = 'List a stay'; %>
 
-<main id="main" class="wrap">
+<main id="main" class="wrap" data-list-page>
   <%- include('partials/flash') %>
 
   <div class="page-head">
@@ -27,6 +27,18 @@
     </div>
   </div>
 
+  <%# Shown by wl.js while the next search or list is loading %>
+  <div class="grid skeleton-grid" aria-hidden="true">
+    <% for (let k = 0; k < 8; k++) { %>
+      <div class="skeleton-card">
+        <div class="sk-media skeleton"></div>
+        <div class="sk-line skeleton w60"></div>
+        <div class="sk-line skeleton w35"></div>
+      </div>
+    <% } %>
+  </div>
+  <p class="sr-only" role="status" aria-live="polite" data-pending-msg></p>
+
   <% if (listings.length === 0) { %>
     <div class="empty" style="margin-bottom:96px">
       <span class="board board--md"><%= q ? 'No match' : 'No stays' %></span>
@@ -46,7 +58,7 @@
   <% } else { %>
     <div class="grid">
       <% listings.forEach((listing, i) => { %>
-        <%- include('partials/card', { listing }) %>
+        <%- include('partials/card', { listing, priority: i < 4 }) %>
         <% if (i === Math.min(5, listings.length - 1)) { %>
           <%# Host tile sits in the grid after the 6th stay (or after the last one on short lists) %>
           <a class="host-tile on-rail" href="<%= hostHref %>">

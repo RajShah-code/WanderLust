@@ -54,7 +54,7 @@
       <p class="preview-label"><i class="ph ph-eye" aria-hidden="true"></i>How it will look to guests</p>
       <div class="card" aria-hidden="true">
         <div class="card-media">
-          <img data-p-img alt="" src="<%= item.image || 'https://images.pexels.com/photos/259588/pexels-photo-259588.jpeg' %>"<% if (item.image) { %> data-original="<%= item.image %>"<% } %>>
+          <img data-p-img alt="" class="is-loaded" width="640" height="480" src="<%= imgSrc(item.image || IMG_FALLBACK, 640) %>"<% if (item.image) { %> data-original="<%= imgSrc(item.image, 640) %>"<% } %>>
           <span class="board board--sm" data-p-place>Location</span>
         </div>
         <div class="card-meta">

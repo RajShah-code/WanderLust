@@ -675,3 +675,107 @@ textarea.input { min-height: 130px; resize: vertical; line-height: 1.55; }
   .page-head-actions { flex-wrap: nowrap; }
   .page-head-actions .inline-search { width: 300px; }
 }
+
+/* ==========================================================================
+   Loading, skeletons and motion
+   ========================================================================== */
+
+/* Icons load in the background: reserve their box so nothing shifts */
+.ph { display: inline-block; width: 1em; height: 1em; line-height: 1; }
+
+/* Condensed fallback while Big Shoulders downloads, to limit reflow */
+.board, .hero-title, .departure-place, .menu-initial, .comment-initial {
+  font-synthesis: none;
+}
+
+/* Skeleton shimmer: any box with .skeleton shows it until its content arrives */
+@keyframes shimmer {
+  from { background-position: 150% 0; }
+  to   { background-position: -50% 0; }
+}
+.skeleton {
+  background-color: var(--line-soft);
+  background-image: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, .55) 50%, transparent 80%);
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: shimmer 1.4s linear infinite;
+}
+.skeleton:has(> img.is-loaded) { animation: none; background-image: none; }
+
+/* Images fade and settle in once decoded (only when JS can mark them loaded) */
+.js .card-media img, .js .detail-photo img, .js .host-photo img {
+  opacity: 0;
+  transform: scale(1.02);
+  transition: opacity 500ms var(--out), transform 900ms var(--out);
+}
+.js .card-media img.is-loaded, .js .detail-photo img.is-loaded, .js .host-photo img.is-loaded {
+  opacity: 1;
+  transform: none;
+}
+.card:hover .card-media img.is-loaded { transform: scale(1.04); }
+
+/* Skeleton cards shown while a search or list page is on its way */
+.skeleton-card { display: grid; gap: 12px; }
+.skeleton-card .sk-media { aspect-ratio: 4 / 3; border-radius: var(--r-lg); }
+.skeleton-card .sk-line { height: 14px; border-radius: 4px; }
+.skeleton-card .sk-line.w60 { width: 60%; }
+.skeleton-card .sk-line.w35 { width: 35%; }
+.skeleton-grid { display: none; }
+.is-pending .skeleton-grid { display: grid; }
+.is-pending .grid:not(.skeleton-grid), .is-pending .end-band, .is-pending .empty { display: none; }
+
+/* Slim progress bar for page-to-page navigation */
+.nav-progress {
+  position: fixed; inset: 0 0 auto 0; height: 3px; z-index: var(--z-skip);
+  background: var(--board);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  opacity: 0;
+  pointer-events: none;
+}
+.nav-progress.is-active {
+  opacity: 1;
+  animation: progress 8s cubic-bezier(.1, .7, .2, 1) forwards;
+}
+@keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(.92); } }
+
+/* Content rises in as it scrolls into view (JS adds .reveal, then .is-in) */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 600ms var(--out), transform 700ms var(--out);
+  transition-delay: calc(var(--d, 0) * 60ms);
+}
+.js .reveal.is-in { opacity: 1; transform: none; }
+
+/* Hero copy settles in on first load */
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.hero-title, .hero-lede, .hero-search, .hero-alt { animation: rise 700ms var(--out) both; }
+.hero-lede { animation-delay: 80ms; }
+.hero-search { animation-delay: 160ms; }
+.hero-alt { animation-delay: 220ms; }
+
+/* Smoother interactions */
+.card { transition: transform 400ms var(--out); }
+.card:active { transform: scale(.985); }
+.btn, .nav-link, .menu-btn, .input, .departure, .host-tile { will-change: auto; }
+.btn-board:hover, .btn-ink:hover { transform: translateY(-1px); }
+.btn-board:active, .btn-ink:active { transform: translateY(1px); }
+.flash { animation: rise 400ms var(--out) both; }
+.flash.is-leaving { opacity: 0; transform: translateY(-6px); transition: opacity 200ms var(--out), transform 200ms var(--out); }
+.ticket, .panel { animation: rise 600ms var(--out) both; animation-delay: 80ms; }
+
+/* Cross-page fade in browsers that support view transitions */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: 160ms var(--out) both vt-out; }
+::view-transition-new(root) { animation: 260ms var(--out) both vt-in; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(6px); } }
+.site-header { view-transition-name: site-header; }
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+  .js .reveal, .js .card-media img, .js .detail-photo img, .js .host-photo img { opacity: 1; transform: none; }
+  .nav-progress.is-active { animation: none; transform: scaleX(.6); }
+  @view-transition { navigation: none; }
+}

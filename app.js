@@ -39,6 +39,9 @@ const sessionOptions = {
 
 app.engine('ejs', engine);
 app.set('view engine', 'ejs');
+
+// Image helpers available in every view (resized CDN URLs + srcset)
+Object.assign(app.locals, require('./utils/images.js'));
 app.use(methodOverride('_method'));
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.urlencoded({ extended: true }));

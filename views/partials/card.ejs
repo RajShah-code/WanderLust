@@ -1,7 +1,14 @@
+<%# Locals: listing, priority (optional: true for cards visible on first paint) %>
+<% const eager = typeof priority !== 'undefined' && priority; %>
 <a class="card" href="/listings/<%= listing._id %>">
-  <div class="card-media">
-    <img src="<%= listing.image %>" alt="<%= listing.title %>" loading="lazy"
-      onerror="this.onerror=null;this.src='https://images.pexels.com/photos/259588/pexels-photo-259588.jpeg'">
+  <div class="card-media skeleton">
+    <img src="<%= imgSrc(listing.image, 640) %>"
+      srcset="<%= imgSrcset(listing.image) %>"
+      sizes="(max-width: 560px) 92vw, (max-width: 1000px) 46vw, 300px"
+      width="640" height="480" alt="<%= listing.title %>"
+      <%- eager ? 'fetchpriority="high"' : 'loading="lazy"' %> decoding="async"
+      onload="this.classList.add('is-loaded')"
+      onerror="this.onerror=null;this.removeAttribute('srcset');this.src='<%= IMG_FALLBACK %>'">
     <% if (listing.location || listing.country) { %>
       <span class="board board--sm"><%= listing.location || listing.country %></span>
     <% } %>
