@@ -25,7 +25,7 @@
     <div class="wrap">
       <a href="/" class="logo" aria-label="WanderLust, home"><span class="board">WanderLust</span></a>
 
-      <% if (currentPath !== '/') { %>
+      <% if (!['/', '/all-listings', '/search'].includes(currentPath)) { %>
         <form class="nav-search" action="/search" method="GET" role="search">
           <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
           <label for="nav-q" class="sr-only">Search stays by name</label>

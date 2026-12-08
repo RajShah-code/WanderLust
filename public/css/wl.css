@@ -609,3 +609,69 @@ textarea.input { min-height: 130px; resize: vertical; line-height: 1.55; }
   .nav-link[href="/all-listings"] { display: none; }
   .logo .board { font-size: 17px; padding: 6px 8px 5px; }
 }
+
+/* ---------- All stays: calls to action ---------- */
+.page-head-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.inline-search .input { min-width: 0; }
+.inline-search .btn { min-width: 46px; padding: 0 14px; }
+
+/* "View stay" cue on cards, shown on hover and keyboard focus */
+.card-cue {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 14px; font-weight: 600; color: var(--ink);
+  opacity: 0; transform: translateX(-4px);
+  transition: opacity var(--t), transform var(--t);
+}
+.card:hover .card-cue, .card:focus-visible .card-cue { opacity: 1; transform: none; }
+.card-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 2px; }
+@media (hover: none) { .card-cue { opacity: 1; transform: none; color: var(--ink-2); } }
+
+/* Host tile inside the grid */
+.host-tile {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
+  min-height: 100%;
+  padding: 22px;
+  border-radius: var(--r-lg);
+  background: var(--rail);
+  color: var(--on-rail);
+  transition: background var(--t), transform var(--t), box-shadow var(--t);
+}
+.host-tile:hover { background: #22513F; box-shadow: var(--shadow-2); }
+.host-tile .board { align-self: flex-start; }
+.host-tile h2 { font-size: 24px; color: var(--on-rail); }
+.host-tile p { margin-top: 8px; color: var(--on-rail-2); font-size: 15px; }
+.host-tile-cta {
+  display: inline-flex; align-items: center; gap: 8px; align-self: flex-start;
+  background: var(--board); color: var(--ink);
+  font-weight: 600; font-size: 15px;
+  padding: 10px 14px; border-radius: var(--r-md);
+}
+.host-tile-cta i { transition: transform var(--t); }
+.host-tile:hover .host-tile-cta i { transform: translateX(3px); }
+
+/* End-of-list band */
+.end-band {
+  margin: 72px 0 112px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px;
+  padding: 28px clamp(20px, 3vw, 32px);
+  background: var(--paper);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+}
+.end-band h2 { font-size: clamp(22px, 2.4vw, 28px); }
+.end-band p { color: var(--ink-2); margin-top: 6px; }
+.end-band-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+@media (max-width: 720px) {
+  .page-head-actions { width: 100%; }
+  .page-head-actions .inline-search { flex: 1; width: auto; }
+  .host-tile { min-height: 0; }
+}
+@media (max-width: 420px) {
+  .page-head-actions > .btn { width: 100%; }
+  .end-band-actions, .end-band-actions .btn { width: 100%; }
+}
+@media (min-width: 721px) {
+  .page-head-actions { flex-wrap: nowrap; }
+  .page-head-actions .inline-search { width: 300px; }
+}

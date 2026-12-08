@@ -11,6 +11,9 @@
       <h3 class="card-title"><%= listing.title %></h3>
       <% if (listing.country && listing.location) { %><p class="card-country"><%= listing.country %></p><% } %>
     </div>
-    <p class="card-price num">$<%= (listing.price || 0).toLocaleString() %> <span>/ night</span></p>
+    <div class="card-foot">
+      <p class="card-price num">$<%= (listing.price || 0).toLocaleString() %> <span>/ night</span></p>
+      <span class="card-cue" aria-hidden="true">View stay <i class="ph ph-arrow-right"></i></span>
+    </div>
   </div>
 </a>

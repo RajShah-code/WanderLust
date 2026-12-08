@@ -1,20 +1,30 @@
 <%- include('partials/header') %>
 
+<% const q = typeof searchQuery !== 'undefined' ? searchQuery : ''; %>
+<% const hostHref = '/new-listing'; /* logged-out visitors are sent to log in and brought back */ %>
+<% const hostLabel = 'List a stay'; %>
+
 <main id="main" class="wrap">
   <%- include('partials/flash') %>
 
-  <% const q = typeof searchQuery !== 'undefined' ? searchQuery : ''; %>
   <div class="page-head">
     <div>
       <% if (q) { %>
         <h1>Results for “<%= q %>”</h1>
-        <p><a class="link" href="/all-listings">Clear search</a> to see every stay.</p>
+        <p><span class="num"><%= listings.length %></span> <%= listings.length === 1 ? 'stay matches' : 'stays match' %>. <a class="link" href="/all-listings">Clear search</a></p>
       <% } else { %>
         <h1>All stays</h1>
-        <p>Every place listed on WanderLust, newest hosts and old favourites together.</p>
+        <p><span class="num"><%= listings.length %></span> <%= listings.length === 1 ? 'place' : 'places' %> listed by WanderLust hosts. Open one to see photos, the map and guest comments.</p>
       <% } %>
     </div>
-    <p class="count num"><%= listings.length %> <%= listings.length === 1 ? 'stay' : 'stays' %></p>
+    <div class="page-head-actions">
+      <form class="inline-search" action="/search" method="GET" role="search">
+        <label for="list-q" class="sr-only">Search stays by name</label>
+        <input class="input" id="list-q" type="search" name="query" placeholder="Search by name" value="<%= q %>" autocomplete="off">
+        <button class="btn btn-ink" type="submit"><i class="ph ph-magnifying-glass" aria-hidden="true"></i><span class="sr-only">Search</span></button>
+      </form>
+      <a class="btn btn-board" href="<%= hostHref %>"><i class="ph ph-plus" aria-hidden="true"></i>List a stay</a>
+    </div>
   </div>
 
   <% if (listings.length === 0) { %>
@@ -22,20 +32,49 @@
       <span class="board board--md"><%= q ? 'No match' : 'No stays' %></span>
       <% if (q) { %>
         <h2>Nothing called “<%= q %>”</h2>
-        <p>Search matches listing names only. Try a single word like “villa” or “cabin”.</p>
-        <div class="empty-actions"><a class="btn btn-ink" href="/all-listings">Show all stays</a></div>
+        <p>Search matches listing names only. Try one word, like “villa” or “cabin”.</p>
+        <div class="empty-actions">
+          <a class="btn btn-ink" href="/all-listings">Show all stays</a>
+          <a class="btn btn-line" href="<%= hostHref %>">List your own place</a>
+        </div>
       <% } else { %>
         <h2>No one has listed a stay yet</h2>
         <p>Add the first one. It shows up here straight away.</p>
-        <div class="empty-actions"><a class="btn btn-board" href="/new-listing"><i class="ph ph-plus" aria-hidden="true"></i>List a stay</a></div>
+        <div class="empty-actions"><a class="btn btn-board" href="<%= hostHref %>"><i class="ph ph-plus" aria-hidden="true"></i><%= hostLabel %></a></div>
       <% } %>
     </div>
   <% } else { %>
-    <div class="grid" style="padding-bottom:112px">
-      <% listings.forEach(listing => { %>
+    <div class="grid">
+      <% listings.forEach((listing, i) => { %>
         <%- include('partials/card', { listing }) %>
+        <% if (i === Math.min(5, listings.length - 1)) { %>
+          <%# Host tile sits in the grid after the 6th stay (or after the last one on short lists) %>
+          <a class="host-tile on-rail" href="<%= hostHref %>">
+            <span class="board board--md">Your town</span>
+            <div>
+              <h2>Your place could be next on this list</h2>
+              <p>Add a title, a photo link and a price. It takes about a minute.</p>
+            </div>
+            <span class="host-tile-cta"><%= hostLabel %> <i class="ph ph-arrow-right" aria-hidden="true"></i></span>
+          </a>
+        <% } %>
       <% }) %>
     </div>
+
+    <section class="end-band" aria-labelledby="end-title">
+      <div>
+        <h2 id="end-title"><%= q ? 'Not what you were after?' : 'That’s every stay for now' %></h2>
+        <p><%= q ? 'Browse the full list, or try a different word.' : 'New places appear here as soon as hosts publish them.' %></p>
+      </div>
+      <div class="end-band-actions">
+        <% if (q) { %>
+          <a class="btn btn-ink" href="/all-listings">Browse all stays</a>
+        <% } else { %>
+          <a class="btn btn-line" href="#main">Back to top</a>
+        <% } %>
+        <a class="btn btn-board" href="<%= hostHref %>"><i class="ph ph-plus" aria-hidden="true"></i><%= hostLabel %></a>
+      </div>
+    </section>
   <% } %>
 </main>
 
