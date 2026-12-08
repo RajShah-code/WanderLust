@@ -17,7 +17,7 @@ const { isAuthor } = require('./middleware.js');
 const { isCommentAuthor } = require('./middleware.js');
 const { saveRedirectUrl } = require('./middleware.js');
 
-require('dotenv').config();
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const sessionOptions = {
   secret: process.env.SESSION_SECRET,
