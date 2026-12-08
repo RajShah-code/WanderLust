@@ -48,6 +48,15 @@
     margin-bottom: 32px;
     line-height: 1.5;
   }
+  .auth-card .auth-demo-note {
+    text-align: center;
+    font-size: 13px;
+    color: #4f46e5;
+    background: rgba(99, 102, 241, 0.08);
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin: -20px 0 24px;
+  }
 
   /* ---- Flash error inside card ---- */
   .auth-flash-error {
@@ -208,6 +217,7 @@
 
     <h2>Create an account</h2>
     <p class="auth-sub">Join StayHaven to explore and list unique stays worldwide.</p>
+    <p class="auth-demo-note" role="note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Demo project for learning purposes. Please don't use a real password.</p>
 
     <!-- Flash error -->
     <% if (error && error.length > 0) { %>
