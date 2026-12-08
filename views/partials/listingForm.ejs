@@ -13,34 +13,34 @@
 
       <div class="field">
         <label for="title">Title</label>
-        <input class="input" id="title" name="title" type="text" required minlength="3"
+        <input class="input" id="title" name="title" type="text" required minlength="3" maxlength="80"
           placeholder="Cosy cabin with a view of the valley" value="<%= item.title || '' %>">
       </div>
 
       <div class="field">
         <label for="description">Description</label>
-        <textarea class="input" id="description" name="description" required minlength="10" rows="5"
+        <textarea class="input" id="description" name="description" required minlength="10" maxlength="1000" rows="5"
           placeholder="What’s the place like? Mention rooms, the area and anything guests should know."><%= item.description || '' %></textarea>
       </div>
 
       <div class="field">
         <label for="image">Photo link <span class="opt">(optional)</span></label>
-        <input class="input" id="image" name="image" type="url" placeholder="https://…" value="<%= item.image || '' %>">
+        <input class="input" id="image" name="image" type="url" maxlength="500" placeholder="https://…" value="<%= item.image || '' %>">
         <p class="hint">Paste a direct link to an image.<% if (!item._id) { %> Leave it empty and we’ll use a stock photo.<% } %></p>
       </div>
 
       <div class="row-3">
         <div class="field">
           <label for="price">Price per night (USD)</label>
-          <input class="input num" id="price" name="price" type="number" inputmode="numeric" required min="1" placeholder="120" value="<%= item.price || '' %>">
+          <input class="input num" id="price" name="price" type="number" inputmode="numeric" required min="1" max="100000" placeholder="120" value="<%= item.price || '' %>">
         </div>
         <div class="field">
           <label for="location">Town or city</label>
-          <input class="input" id="location" name="location" type="text" required placeholder="Manali" value="<%= item.location || '' %>">
+          <input class="input" id="location" name="location" type="text" required maxlength="60" placeholder="Manali" value="<%= item.location || '' %>">
         </div>
         <div class="field">
           <label for="country">Country</label>
-          <input class="input" id="country" name="country" type="text" required placeholder="India" value="<%= item.country || '' %>">
+          <input class="input" id="country" name="country" type="text" required maxlength="60" placeholder="India" value="<%= item.country || '' %>">
         </div>
       </div>
 

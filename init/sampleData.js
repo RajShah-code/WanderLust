@@ -241,4 +241,5 @@ const sampleData = [
   }
 ];
 
-module.exports = sampleData;
+// Seed listings are curated, so they are the ones featured on the homepage.
+module.exports = sampleData.map((listing) => ({ ...listing, featured: true }));

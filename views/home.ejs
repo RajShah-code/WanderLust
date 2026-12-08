@@ -24,14 +24,14 @@
         <div class="departures-head" aria-hidden="true">
           <span>Destination</span><span>Stay</span><span>Per night</span>
         </div>
-        <% if (listings.length === 0) { %>
+        <% if (latest.length === 0) { %>
           <div class="departure" style="--i:0">
             <span class="departure-place">No stays yet</span>
             <span class="departure-stay">Be the first to list one</span>
             <a class="departure-price link" href="/new-listing">List</a>
           </div>
         <% } else { %>
-          <% listings.slice(0, 6).forEach((l, i) => { %>
+          <% latest.forEach((l, i) => { %>
             <a class="departure" href="/listings/<%= l._id %>" style="--i:<%= i %>">
               <span class="departure-place"><%= l.location || l.country || '—' %></span>
               <span class="departure-stay"><%= l.title %><% if (l.country && l.location) { %><small><%= l.country %></small><% } %></span>
@@ -47,7 +47,7 @@
     </div>
   </section>
 
-  <% if (listings.length > 0) { %>
+  <% if (recent.length > 0) { %>
     <section class="section wrap" aria-labelledby="recent-title">
       <div class="section-head">
         <div>
@@ -57,7 +57,7 @@
         <a class="btn btn-line" href="/all-listings">See all stays</a>
       </div>
       <div class="feature-grid">
-        <% listings.slice(0, 5).forEach(listing => { %>
+        <% recent.forEach(listing => { %>
           <%- include('partials/card', { listing, priority: false }) %>
         <% }) %>
       </div>

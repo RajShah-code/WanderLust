@@ -43,6 +43,7 @@ app.set('view engine', 'ejs');
 // Image helpers available in every view (resized CDN URLs + srcset)
 Object.assign(app.locals, require('./utils/images.js'));
 const { parseListingFilters, filterUrl, SORTS } = require('./utils/listingFilters.js');
+const { sanitizeListing } = require('./utils/listingGuards.js');
 app.use(methodOverride('_method'));
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.urlencoded({ extended: true }));
@@ -86,15 +87,22 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(express.static('public'));
 
+// Homepage sections: only featured (curated) listings appear here; listings
+// created by users still show on All stays. The two sections never overlap.
+const LATEST_COUNT = 6;  // hero "Latest stays" board
+const RECENT_COUNT = 5;  // "Recently listed" grid (one large card + four small)
+
 app.get('/', async (req, res) => {
-  // Show the most recently added listings on the home page
-  let listings = [];
+  let featured = [];
   try {
-    listings = await listing.find({}).sort({ _id: -1 }).limit(8);
+    featured = await listing.find({ featured: true }).sort({ _id: -1 }).limit(LATEST_COUNT + RECENT_COUNT);
   } catch (err) {
     console.log(err);
   }
-  res.render('home.ejs', { listings });
+  const latest = featured.slice(0, LATEST_COUNT);
+  // Hide "Recently listed" unless there are enough listings to fill it without repeats
+  const recent = featured.length >= LATEST_COUNT + RECENT_COUNT ? featured.slice(LATEST_COUNT) : [];
+  res.render('home.ejs', { latest, recent });
 });
 
 // All stays, with optional search, country, price range and sort (see utils/listingFilters.js)
@@ -127,15 +135,21 @@ app.get('/new-listing', isLoggedIn, (req, res) => {
 });
 
 app.post('/new-listing', isLoggedIn, async (req, res) => {
+  // Trim, length-check and blocklist-check on the server; only known fields are kept
+  const { data, error } = sanitizeListing(req.body);
+  if (error) {
+    req.flash('error', error);
+    return res.redirect('/new-listing');
+  }
   try {
     // Assign a random fallback image if the user left the field empty
-    if (!req.body.image || req.body.image.trim() === '') {
-      req.body.image = imageLinks[Math.floor(Math.random() * imageLinks.length)];
+    if (!data.image) {
+      data.image = imageLinks[Math.floor(Math.random() * imageLinks.length)];
     }
     // Set the owner to the currently logged-in user
-    req.body.owner = req.user._id;
+    data.owner = req.user._id;
     // Await the DB insert — redirect only happens AFTER the data is saved
-    await listing.create(req.body);
+    await listing.create(data);
     console.log('Listing added successfully!');
     req.flash('success', 'Your listing is live.');
     res.redirect('/all-listings');
@@ -211,8 +225,13 @@ app.get('/update-listings/:id', isLoggedIn, isAuthor, (req, res) => {
 
 app.put('/update-listings/:id', isLoggedIn, isAuthor, async (req, res) => {
   const { id } = req.params;
+  const { data, error } = sanitizeListing(req.body);
+  if (error) {
+    req.flash('error', error);
+    return res.redirect(`/update-listings/${id}`);
+  }
   try {
-    await listing.findByIdAndUpdate(id, req.body, { new: true });
+    await listing.findByIdAndUpdate(id, data, { new: true, runValidators: true });
     req.flash('success', 'Listing updated.');
     res.redirect(`/listings/${id}`);
   } catch (err) {
