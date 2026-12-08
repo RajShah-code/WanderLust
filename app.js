@@ -55,6 +55,7 @@ app.use((req, res, next) => {
   res.locals.error = req.flash('error');
   res.locals.currentUser = req.user;
   res.locals.currentUserId = req.user ? req.user._id : null;
+  res.locals.currentPath = req.path;
   
   let mapKeyStr = process.env.MAP_KEY || '';
   let geoapifyKey = mapKeyStr;
@@ -81,14 +82,21 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(express.static('public'));
 
-app.get('/', (req, res) => {
-  res.render('home.ejs');
+app.get('/', async (req, res) => {
+  // Show the most recently added listings on the home page
+  let listings = [];
+  try {
+    listings = await listing.find({}).sort({ _id: -1 }).limit(8);
+  } catch (err) {
+    console.log(err);
+  }
+  res.render('home.ejs', { listings });
 });
 
 app.get('/all-listings', (req, res) => {
   listing.find({})
     .then((listings) => {
-      res.render('allListings.ejs', { listings });
+      res.render('allListings.ejs', { listings, pageTitle: 'Places to stay' });
     })
     .catch(err => console.log(err));
 });
@@ -108,11 +116,11 @@ app.post('/new-listing', isLoggedIn, async (req, res) => {
     // Await the DB insert — redirect only happens AFTER the data is saved
     await listing.create(req.body);
     console.log('Listing added successfully!');
-    req.flash('success', 'New listing created successfully! 🏠');
+    req.flash('success', 'Your listing is live.');
     res.redirect('/all-listings');
   } catch (err) {
     console.error('Error creating listing:', err);
-    req.flash('error', 'Failed to create listing. Please try again.');
+    req.flash('error', "We couldn't save your listing. Check the fields and try again.");
     res.redirect('/new-listing');
   }
 });
@@ -127,10 +135,16 @@ app.get('/listings/:id', (req, res) => {
       })
     .populate('owner')
     .then((listing) => {
-      // console.log(listing.comments[1].author.username);
-      res.render('listingDetails.ejs', { listing });
+      if (!listing) {
+        return res.status(404).render('notFound.ejs', { pageTitle: 'Listing not found' });
+      }
+      res.render('listingDetails.ejs', { listing, pageTitle: listing.title });
     })
-    .catch(err => console.log(err));
+    .catch(err => {
+      // Malformed IDs land here; show the 404 page instead of hanging
+      console.log(err);
+      res.status(404).render('notFound.ejs', { pageTitle: 'Listing not found' });
+    });
 });
 
 app.post('/listings/:id/comments', 
@@ -178,11 +192,11 @@ app.put('/update-listings/:id', isLoggedIn, isAuthor, async (req, res) => {
   const { id } = req.params;
   try {
     await listing.findByIdAndUpdate(id, req.body, { new: true });
-    req.flash('success', 'Listing updated successfully! ✏️');
+    req.flash('success', 'Listing updated.');
     res.redirect(`/listings/${id}`);
   } catch (err) {
     console.error('Error updating listing:', err);
-    req.flash('error', 'Failed to update the listing. Please try again.');
+    req.flash('error', "We couldn't save your changes. Try again.");
     res.redirect(`/update-listings/${id}`);
   }
 });
@@ -209,7 +223,7 @@ app.post('/new-user', async (req, res, next) => {
     // Step 1: Check for duplicate username or email FIRST — await it so we block if found
     const existingUser = await user.findOne({ $or: [{ username }, { email }] });
     if (existingUser) {
-      req.flash('error', 'Username or email already exists, Try again');
+      req.flash('error', 'That username or email is already registered. Try logging in instead.');
       return res.redirect('/new-user');
     }
 
@@ -224,7 +238,7 @@ app.post('/new-user', async (req, res, next) => {
         console.log('Error logging in after registration:', err);
         return next(err); // 'next' is now properly in scope
       }
-      req.flash('success', `Welcome aboard, ${username}! 🎉`);
+      req.flash('success', `Welcome to WanderLust, ${username}.`);
       res.redirect('/all-listings');
     });
 
@@ -244,7 +258,7 @@ app.post('/log-in',
     passport.authenticate('local', { failureRedirect: '/log-in', failureFlash: true }), 
     (req, res) => {
     let username = req.body.username;
-    req.flash('success', `Welcome back, ${username}! 🥳`);
+    req.flash('success', `Welcome back, ${username}.`);
     res.redirect(res.locals.redirectTo || '/all-listings');
   });
 
@@ -254,7 +268,7 @@ app.post('/log-out', (req, res, next) => {
     if (err) {
       return next(err);
     }
-    req.flash('success', 'You have been logged out successfully!');
+    req.flash('success', "You're logged out.");
     res.redirect('/all-listings');
   });
 });
@@ -262,9 +276,12 @@ app.post('/log-out', (req, res, next) => {
 //logic to get the searched listing
 app.get('/search', (req, res) => {
   const { query } = req.query;
-  listing.find({ title: { $regex: query, $options: 'i' } })
+  const searchQuery = (query || '').trim();
+  // Escape regex special characters so searches like "c++" don't throw
+  const pattern = searchQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  listing.find({ title: { $regex: pattern, $options: 'i' } })
     .then((listings) => {
-      res.render('allListings.ejs', { listings });
+      res.render('allListings.ejs', { listings, searchQuery, pageTitle: searchQuery ? `Results for ${searchQuery}` : 'Places to stay' });
     })
     .catch(err => console.log(err));
 
@@ -274,6 +291,11 @@ app.get('/search', (req, res) => {
 app.get('/disclaimer', 
   (req, res) => {
   res.render('disclaimer.ejs');
+});
+
+// 404 for any route that didn't match above
+app.use((req, res) => {
+  res.status(404).render('notFound.ejs', { pageTitle: 'Page not found' });
 });
 
 const PORT = process.env.PORT || 8080;

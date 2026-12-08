@@ -1,407 +1,85 @@
-<!DOCTYPE html>
+<%- include('partials/header') %>
+<link rel="stylesheet" href="/css/listings.css">
+<link rel="stylesheet" href="/css/home.css">
 
-<html class="light" lang="en">
+<main id="main-content" class="home">
 
-<head>
-    <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>StayHaven | Experiences &amp; Stays</title>
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap"
-        rel="stylesheet" />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
-        rel="stylesheet" />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
-        rel="stylesheet" />
-    <script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    "colors": {
-                        "on-error-container": "#93000a",
-                        "on-background": "#1b1c1c",
-                        "surface-container-high": "#eae7e7",
-                        "tertiary-fixed": "#80f9bd",
-                        "inverse-on-surface": "#f3f0ef",
-                        "secondary-fixed-dim": "#74d6db",
-                        "secondary-container": "#8eeff4",
-                        "on-tertiary-container": "#f6fff6",
-                        "surface-bright": "#fcf9f8",
-                        "on-secondary": "#ffffff",
-                        "primary-fixed-dim": "#ffb2b6",
-                        "on-primary-container": "#fffbff",
-                        "on-primary-fixed-variant": "#920029",
-                        "tertiary-container": "#008558",
-                        "on-tertiary-fixed-variant": "#005234",
-                        "inverse-surface": "#303030",
-                        "surface": "#fcf9f8",
-                        "tertiary-fixed-dim": "#62dca3",
-                        "secondary": "#00696d",
-                        "on-tertiary-fixed": "#002113",
-                        "on-primary": "#ffffff",
-                        "surface-container-highest": "#e5e2e1",
-                        "on-secondary-container": "#006e72",
-                        "inverse-primary": "#ffb2b6",
-                        "on-error": "#ffffff",
-                        "surface-container": "#f0eded",
-                        "surface-container-low": "#f6f3f2",
-                        "on-surface-variant": "#5c3f41",
-                        "on-secondary-fixed-variant": "#004f52",
-                        "primary": "#ba0036",
-                        "error": "#ba1a1a",
-                        "error-container": "#ffdad6",
-                        "primary-fixed": "#ffdada",
-                        "surface-tint": "#be0038",
-                        "outline-variant": "#e5bdbe",
-                        "surface-dim": "#dcd9d9",
-                        "tertiary": "#006a45",
-                        "secondary-fixed": "#91f2f7",
-                        "surface-variant": "#e5e2e1",
-                        "surface-container-lowest": "#ffffff",
-                        "primary-container": "#e21e4a",
-                        "on-tertiary": "#ffffff",
-                        "on-secondary-fixed": "#002021",
-                        "on-primary-fixed": "#40000d",
-                        "outline": "#906f70",
-                        "on-surface": "#1b1c1c",
-                        "background": "#fcf9f8"
-                    },
-                    "borderRadius": {
-                        "DEFAULT": "0.25rem",
-                        "lg": "0.5rem",
-                        "xl": "0.75rem",
-                        "full": "9999px"
-                    },
-                    "spacing": {
-                        "max_width": "1280px",
-                        "base": "8px",
-                        "gutter": "24px",
-                        "xl": "80px",
-                        "sm": "12px",
-                        "xs": "4px",
-                        "margin": "auto",
-                        "lg": "48px",
-                        "md": "24px"
-                    },
-                    "fontFamily": {
-                        "body-lg": ["Plus Jakarta Sans"],
-                        "label-caps": ["Plus Jakarta Sans"],
-                        "body-md": ["Plus Jakarta Sans"],
-                        "headline-lg": ["Plus Jakarta Sans"],
-                        "headline-md": ["Plus Jakarta Sans"],
-                        "display": ["Plus Jakarta Sans"],
-                        "label-bold": ["Plus Jakarta Sans"],
-                        "body-sm": ["Plus Jakarta Sans"]
-                    },
-                    "fontSize": {
-                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
-                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "800" }],
-                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
-                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
-                        "headline-md": ["24px", { "lineHeight": "30px", "fontWeight": "700" }],
-                        "display": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800" }],
-                        "label-bold": ["14px", { "lineHeight": "18px", "fontWeight": "600" }],
-                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
-                    }
-                },
-            },
-        }
-    </script>
-    <style>
-        .material-symbols-outlined {
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-        }
+  <!-- Hero: one job — get people searching or browsing -->
+  <section class="hero" aria-labelledby="hero-title">
+    <img class="hero-img"
+      src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=2000&auto=format&fit=crop&q=70"
+      alt="Sunlight over a green valley with mountains in the distance" fetchpriority="high">
+    <div class="hero-scrim" aria-hidden="true"></div>
 
-        body {
-            background-color: #fcf9f8;
-        }
+    <div class="container hero-inner">
+      <h1 id="hero-title" class="hero-title">Find a place to stay.<br><span>Or share your own.</span></h1>
+      <p class="hero-sub">Browse homes listed by the community, read what guests say, and see exactly where each one is on the map.</p>
 
-        .hero-gradient {
-            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.5));
-        }
+      <form action="/search" method="GET" class="hero-search" role="search" aria-label="Search stays">
+        <label for="hero-query" class="visually-hidden">Search stays by name</label>
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input id="hero-query" type="search" name="query" placeholder="Try “cabin” or “villa”" autocomplete="off">
+        <button type="submit" class="btn btn-primary">Search</button>
+      </form>
 
-        .glass-effect {
-            backdrop-filter: blur(12px);
-            background-color: rgba(255, 255, 255, 0.85);
-        }
+      <a href="/all-listings" class="hero-browse">Browse all stays <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+  </section>
 
-        /* Typing cursor effect */
-        .typing-cursor::after {
-            content: "|";
-            animation: blink 1s step-end infinite;
-        }
+  <!-- Recently listed: real data from the database -->
+  <section class="container home-section" aria-labelledby="recent-title">
+    <div class="page-heading">
+      <div>
+        <h2 id="recent-title" class="section-title">Recently listed</h2>
+        <p>The newest places added to WanderLust.</p>
+      </div>
+      <% if (listings.length > 0) { %>
+        <a href="/all-listings" class="btn btn-secondary">See all stays</a>
+      <% } %>
+    </div>
 
-        @keyframes blink {
+    <% if (listings.length === 0) { %>
+      <div class="empty-state empty-state--compact">
+        <div class="empty-icon" aria-hidden="true"><i class="fa-solid fa-house"></i></div>
+        <h3>No stays listed yet</h3>
+        <p>Add the first one and it will show up here.</p>
+        <a href="/new-listing" class="btn btn-primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> List a stay</a>
+      </div>
+    <% } else { %>
+      <div class="listings-grid" role="list">
+        <% listings.forEach(listing => { %>
+          <a href="/listings/<%= listing._id %>" class="listing-card" role="listitem">
+            <div class="card-img-wrap">
+              <img src="<%= listing.image %>" alt="<%= listing.title %>" loading="lazy"
+                onerror="this.src='https://images.pexels.com/photos/259588/pexels-photo-259588.jpeg'">
+            </div>
+            <div class="card-body">
+              <h3 class="card-title"><%= listing.title %></h3>
+              <% if (listing.location || listing.country) { %>
+                <span class="postmark"><%= [listing.location, listing.country].filter(Boolean).join(' · ') %></span>
+              <% } %>
+              <p class="card-price"><strong>$<%= (listing.price || 0).toLocaleString() %></strong> <span>night</span></p>
+            </div>
+          </a>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>
 
-            from,
-            to {
-                color: transparent
-            }
+  <!-- Host band: split layout instead of a full-bleed banner -->
+  <section class="container home-section" aria-labelledby="host-title">
+    <div class="host-band">
+      <img class="host-img"
+        src="https://images.unsplash.com/photo-1600585152220-90363fe7e115?w=1400&auto=format&fit=crop&q=70"
+        alt="Bright living room with large windows and wooden floors" loading="lazy">
+      <div class="host-copy">
+        <h2 id="host-title" class="section-title">Have a spare room, a cabin, or a whole house?</h2>
+        <p>Add a title, a photo, a price and a location. Your listing gets its own page with a map and a place for guest comments, and only you can edit or remove it.</p>
+        <a href="/new-listing" class="btn btn-primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> List a stay</a>
+      </div>
+    </div>
+  </section>
 
-            50% {
-                color: white
-            }
-        }
-    </style>
-</head>
+</main>
 
-<body class="font-body-md text-on-background">
-    <!-- TopNavBar -->
-    <%- include('partials/header') %>
-        <main>
-            <!-- Hero Section with Search Bar -->
-            <section class="relative h-[650px] w-full flex flex-col items-center justify-center px-6 overflow-hidden">
-                <div class="absolute inset-0 z-0">
-                    <img alt="Coastal cliff at sunset" class="w-full h-full object-cover"
-                        data-alt="Stunning aerial view of a dramatic coastal cliff with turquoise water at sunset, soft warm golden light and minimal clouds."
-                        src="https://images.unsplash.com/photo-1469474968028-56623f02e42e" />
-                    <div class="absolute inset-0 hero-gradient"></div>
-                </div>
-                <div class="relative z-10 w-full max-w-[850px] text-center mb-12">
-                    <!-- <h1 class="font-display text-display text-white mb-8 drop-shadow-lg"></h1> -->
-                    <!-- Add Know more scrolling action here-->
-                    <div class="relative z-10 w-full max-w-[850px] text-center mb-12">
-                        <!-- Typing effect container -->
-                        <h1 id="typing-text"
-                            class="font-display text-display text-white mb-8 drop-shadow-lg typing-cursor"></h1>
-
-                        <!-- Know more scrolling action -->
-                        <button onclick="document.getElementById('inspiration').scrollIntoView({ behavior: 'smooth' })"
-                            class="text-white flex flex-col items-center gap-2 mx-auto transition-opacity hover:opacity-70">
-                            <span class="font-label-bold uppercase tracking-widest text-xs">Know More</span>
-                            <span class="material-symbols-outlined animate-bounce">expand_more</span>
-                        </button>
-                    </div>
-                    <!-- Till here -->
-                </div>
-            </section>
-            <!-- Inspiration Section (Bento/Asymmetric Grid) -->
-            <section id="inspiration" class="max-w-[1280px] mx-auto px-6 mt-xl">
-                <div class="flex justify-between items-end mb-md">
-                    <div class="space-y-2">
-                        <h2 class="font-headline-lg text-headline-lg text-on-background">Inspiration for your next trip
-                        </h2>
-                        <p class="text-on-surface-variant font-body-lg">Curated destinations from our global community
-                        </p>
-                    </div>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-4 grid-rows-2 gap-md h-auto md:h-[600px]">
-                    <!-- Large Feature Card -->
-                    <div
-                        class="md:col-span-2 md:row-span-2 relative rounded-xl overflow-hidden group cursor-pointer shadow-sm">
-                        <img alt="India Taj Mahal"
-                            class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                            data-alt="Cinematic wide shot of the Taj Mahal at sunrise with soft mist reflecting on the water, high-end travel photography style."
-                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuBi39dypL_XMSVs1Y3f6PmCnKY2Jpp9DFXL4VgGbma-Kuq293xUa6vRETRryEI1JkYi0nu0eXkMtw7VFuBd1kNROd2fMv81_kxPgPiLI3J9rB795_F_ndgrAou5s4Sq3oN5k2NGh5-JXilaDRGO8ifq6R5IcoF9t3cczeSfc-qmgdpO-Np9C9JmiBF2c_vm-qIDxV6Th8R0htfrzZxwc2ir_3um7YOixPl5EzJEEmmqj7Al8uBj834f9lFQEUFnsEeqFgK2dG9QM7mC" />
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent">
-                        </div>
-                        <div class="absolute bottom-6 left-6 text-white">
-                            <h3 class="font-headline-md text-headline-md">Agra, India</h3>
-                            <p class="font-body-md opacity-90">Experience the marble architectural marvel</p>
-                        </div>
-                    </div>
-                    <!-- Small Card 1 -->
-                    <div class="relative rounded-xl overflow-hidden group cursor-pointer shadow-sm">
-                        <img alt="Paris City"
-                            class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                            data-alt="Charming Parisian street corner with a classic cafe and cobblestone road in soft morning light, warm inviting tones."
-                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuBb2GXWZxZRmeERCIzur4hBGwTiCrlbZ6PQAbd5Evrz5mCJXZ-hdo8vMWS234rgBKRDv3hMsVGVT-Lg-nd5pujdZD9s7SM6BC54Km0QnJPjhFL2WklgFZCX8eFmoCEkFIZsk-yLIyRecam98jYuxbOVqdBrYcHBQp9TdNH-jn41LGFZ2h7Xhls070Hi6w7N5j30TNnC091Rs57ziqn8gb6A5H28vULE9rxuS-KGB4Fj7Uw2aVvdnx4BdoEKXsa5weIjoMhbuHaddvM0" />
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent">
-                        </div>
-                        <div class="absolute bottom-4 left-4 text-white">
-                            <h3 class="font-label-bold text-[18px]">Paris, France</h3>
-                        </div>
-                    </div>
-                    <!-- Small Card 2 -->
-                    <div class="relative rounded-xl overflow-hidden group cursor-pointer shadow-sm">
-                        <img alt="Kyoto Japan"
-                            class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                            data-alt="Peaceful zen garden in Kyoto with red maple trees and a traditional wooden temple building, serene and balanced composition."
-                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuBGFfrDLgayjibF6z9KC3M9VCutFzawtymg-7HMVvPQ_3OS1Bpcpxxyh30eCGUZy-NDUJFsWGwJ-_ogjxgEPrchawcI1jTzqhAV-w5wKNa5hwQFr1V3lsZISAgeQq91fgnxGUdk_t9S7qiOY-npp7bQUNqvzrtEi0pe114697EeKgHdCovrpeLewjUjsNnVDmqNGE84FT7_tT501Qfc_cmnfzbe6X2S2XMuQFjD1hI5PdIM4gCRYwiFQrSIjnGmWmP210A1tctR1CGd" />
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent">
-                        </div>
-                        <div class="absolute bottom-4 left-4 text-white">
-                            <h3 class="font-label-bold text-[18px]">Kyoto, Japan</h3>
-                        </div>
-                    </div>
-                    <!-- Small Card 3 -->
-                    <div class="md:col-span-2 relative rounded-xl overflow-hidden group cursor-pointer shadow-sm">
-                        <img alt="Venice Italy"
-                            class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                            data-alt="Beautiful sunset over the Venice canals with traditional gondolas and historic buildings reflecting on the calm water."
-                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuCfyR5PbR-J5TC_qBzzC5U7_bRwueN3q55et2XviyDWWLNKA3BMs2CO-n2dMcjnqlMgspHGrHgd-x4fEFsDjoUlDDubfdaHpiSo4ecznIyAd7Tq9TtJ-ddjs1XogNxS6XxfWBwYlv8z64g6jqlsJWds6bHGT12DyE5Efuw9XmjE9lYDssteiuMeSDWDLH_YKjMijW-hOH87tg3V_kwxLgWUbpwZzyxkqjmLEmqap4pnufAgbW5Ym5ZuI1Gg3uGPw1HmnDCFVnmpZWkp" />
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent">
-                        </div>
-                        <div class="absolute bottom-4 left-4 text-white">
-                            <h3 class="font-label-bold text-[18px]">Venice, Italy</h3>
-                            <p class="font-body-sm opacity-90">Navigate the romantic canals</p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-            <!-- Stays Section (Clean Grid) -->
-            <section class="max-w-[1280px] mx-auto px-6 mt-xl">
-                <div class="flex justify-between items-center mb-md">
-                    <div>
-                        <h2 class="font-headline-lg text-headline-lg text-on-background">Experience the world </h2>
-                        <p>Note: These are just some demos of the many amazing places you can explore!</p>
-                    </div>
-                    <form action="/all-listings">
-                        <button
-                            class="font-label-bold text-on-background border border-zinc-300 px-6 py-2 rounded-lg hover:bg-zinc-100 transition-colors">Show
-                            all</button>
-                    </form>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter">
-                    <!-- Stay Card 1 -->
-                    <div class="group cursor-pointer">
-                        <div
-                            class="relative aspect-square overflow-hidden rounded-xl mb-3 shadow-sm group-hover:shadow-lg transition-all">
-                            <img alt="Beach House"
-                                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                data-alt="Minimalist luxury beach house with white walls and wooden decks right on the edge of crystal clear ocean water."
-                                src="https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde" />
-                            <button class="absolute top-4 right-4 text-white/90 hover:text-white transition-colors">
-                                <span class="material-symbols-outlined" data-icon="favorite">favorite</span>
-                            </button>
-                        </div>
-                        <div class="flex justify-between items-start">
-                            <div>
-                                <h4 class="font-label-bold text-on-background">Malibu, California</h4>
-                                <p class="text-on-surface-variant font-body-sm">Beachfront Luxury Villa</p>
-                                <p class="text-on-surface-variant font-body-sm">Oct 12 – 17</p>
-                                <p class="mt-1 font-label-bold text-on-background">$850 <span
-                                        class="font-body-sm font-normal">night</span></p>
-                            </div>
-                            <div class="flex items-center gap-1 font-body-sm">
-                                <span class="material-symbols-outlined text-[14px] leading-none" data-icon="star"
-                                    data-weight="fill" style="font-variation-settings: 'FILL' 1;">star</span>
-                                <span>4.95</span>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Stay Card 2 -->
-                    <div class="group cursor-pointer">
-                        <div
-                            class="relative aspect-square overflow-hidden rounded-xl mb-3 shadow-sm group-hover:shadow-lg transition-all">
-                            <img alt="Mountain Cabin"
-                                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                data-alt="Cozy A-frame wooden cabin nestled in a dense pine forest with snow-capped mountain peaks in the far distance."
-                                src="https://images.unsplash.com/photo-1570129477492-45c003edd2be" />
-                            <button class="absolute top-4 right-4 text-white/90 hover:text-white transition-colors">
-                                <span class="material-symbols-outlined" data-icon="favorite">favorite</span>
-                            </button>
-                        </div>
-                        <div class="flex justify-between items-start">
-                            <div>
-                                <h4 class="font-label-bold text-on-background">Zermatt, Switzerland</h4>
-                                <p class="text-on-surface-variant font-body-sm">Rustic Alpine Retreat</p>
-                                <p class="text-on-surface-variant font-body-sm">Dec 01 – 06</p>
-                                <p class="mt-1 font-label-bold text-on-background">$420 <span
-                                        class="font-body-sm font-normal">night</span></p>
-                            </div>
-                            <div class="flex items-center gap-1 font-body-sm">
-                                <span class="material-symbols-outlined text-[14px] leading-none" data-icon="star"
-                                    data-weight="fill" style="font-variation-settings: 'FILL' 1;">star</span>
-                                <span>4.88</span>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Stay Card 3 -->
-                    <div class="group cursor-pointer">
-                        <div
-                            class="relative aspect-square overflow-hidden rounded-xl mb-3 shadow-sm group-hover:shadow-lg transition-all">
-                            <img alt="Island Villa"
-                                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                data-alt="Santorini-style white washed villa with a private infinity pool overlooking the deep blue Aegean sea."
-                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuDwGxyZ-YAaiJVCufs9JOVWOsEN3WcJ0zrCBfLneoGeS3PQkx2ej9-NnC6D1dvXQvF62Lb6Cl5vqmDsUUZVWOlWbPfMqSdVXlrwVoXggNj67BJONSDIsPKW_vo5_nYLEehUDQmSZ71OQGXjM-qEif_x7UuBPlgrZZHizhFF7_hPhQkFLtMgfN6Rnt8xRSRAV-xmrNSh93Aa7qLOBqQOLIDPS8cobsPe6s2I9prkOy8Ex-98ohxlsgtImc9jdbk3KEsz_mlo_OnkPV7i" />
-                            <button class="absolute top-4 right-4 text-white/90 hover:text-white transition-colors">
-                                <span class="material-symbols-outlined" data-icon="favorite">favorite</span>
-                            </button>
-                        </div>
-                        <div class="flex justify-between items-start">
-                            <div>
-                                <h4 class="font-label-bold text-on-background">Oia, Greece</h4>
-                                <p class="text-on-surface-variant font-body-sm">Clifftop Infinity View</p>
-                                <p class="text-on-surface-variant font-body-sm">Sep 15 – 20</p>
-                                <p class="mt-1 font-label-bold text-on-background">$1,100 <span
-                                        class="font-body-sm font-normal">night</span></p>
-                            </div>
-                            <div class="flex items-center gap-1 font-body-sm">
-                                <span class="material-symbols-outlined text-[14px] leading-none" data-icon="star"
-                                    data-weight="fill" style="font-variation-settings: 'FILL' 1;">star</span>
-                                <span>5.0</span>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Stay Card 4 -->
-                    <div class="group cursor-pointer">
-                        <div
-                            class="relative aspect-square overflow-hidden rounded-xl mb-3 shadow-sm group-hover:shadow-lg transition-all">
-                            <img alt="Safari Tent"
-                                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                data-alt="Eco-luxury safari tent set in the African savanna with acacia trees and a warm golden sunset glow."
-                                src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c" />
-                            <button class="absolute top-4 right-4 text-white/90 hover:text-white transition-colors">
-                                <span class="material-symbols-outlined" data-icon="favorite">favorite</span>
-                            </button>
-                        </div>
-                        <div class="flex justify-between items-start">
-                            <div>
-                                <h4 class="font-label-bold text-on-background">Maasai Mara, Kenya</h4>
-                                <p class="text-on-surface-variant font-body-sm">Wilderness Safari Stay</p>
-                                <p class="text-on-surface-variant font-body-sm">Aug 20 – 25</p>
-                                <p class="mt-1 font-label-bold text-on-background">$650 <span
-                                        class="font-body-sm font-normal">night</span></p>
-                            </div>
-                            <div class="flex items-center gap-1 font-body-sm">
-                                <span class="material-symbols-outlined text-[14px] leading-none" data-icon="star"
-                                    data-weight="fill" style="font-variation-settings: 'FILL' 1;">star</span>
-                                <span>4.92</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-            <!-- Host Promo Section -->
-            <section class="max-w-[1280px] mx-auto px-6 mt-xl mb-xl">
-                <div class="relative rounded-2xl overflow-hidden h-[450px] flex items-center p-md md:p-lg">
-                    <img alt="Host Smiling" class="absolute inset-0 w-full h-full object-cover" data-alt="home image."
-                        style="opacity: 0.8;" src="https://images.unsplash.com/photo-1600585152220-90363fe7e115" />
-                    <div class="absolute inset-0 bg-black/30"></div>
-                    <div class="relative z-10 max-w-md text-white">
-                        <h2 class="font-display text-[40px] leading-tight mb-4">Want to share your home?</h2>
-                        <p class="font-body-lg mb-8 opacity-90">Join millions of hosts on StayHaven and start earning
-                            from
-                            your unique space.</p>
-                        <form action="/new-listing">
-
-                            <button
-                                class="bg-white text-on-background px-8 py-4 rounded-xl font-label-bold shadow-lg hover:bg-zinc-100 transition-all active:scale-95">Host
-                                your home</button>
-                        </form>
-                    </div>
-                </div>
-            </section>
-        </main>
-       
-        <script>
-            const text = "Find your next escape.";
-            const typingElement = document.getElementById('typing-text');
-            let index = 0;
-
-            function type() {
-                if (index < text.length) {
-                    typingElement.textContent += text.charAt(index);
-                    index++;
-                    setTimeout(type, 100); // Speed of typing
-                }
-            }
-
-            // Start typing on load
-            window.onload = type;
-        </script>
-     <%- include('partials/footer') %>
+<%- include('partials/footer') %>

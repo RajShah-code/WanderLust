@@ -1,7 +1,7 @@
 <%- include('partials/header') %>
 <link rel="stylesheet" href="/css/listingDetail.css">
 
-<main class="detail-page page-enter" role="main">
+<main id="main-content" class="detail-page page-enter">
   <div class="container">
 
     <!-- Flash Messages -->
@@ -41,8 +41,7 @@
 
         <% if (listing.location || listing.country) { %>
           <p class="detail-location">
-            <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-            <%= listing.location %><% if (listing.location && listing.country) { %>, <% } %><%= listing.country %>
+            <span class="postmark"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><%= [listing.location, listing.country].filter(Boolean).join(' · ') %></span>
           </p>
         <% } %>
 
@@ -73,7 +72,7 @@
         <% if (currentUser && listing.owner && currentUser._id.equals(listing.owner._id)) { %>
           <div class="detail-actions" role="group" aria-label="Listing actions">
             <a href="/update-listings/<%= listing._id %>" class="btn btn-secondary">
-              <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Edit Listing
+              <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Edit listing
             </a>
             <form action="/listings/<%= listing._id %>?_method=DELETE" method="POST" style="margin:0;" id="delete-form">
               <button type="submit" class="btn btn-danger" id="delete-btn">
@@ -104,7 +103,7 @@
 
         <h2 class="comments-heading">
           <i class="fa-solid fa-comments" aria-hidden="true"></i>
-          Reviews &amp; Comments
+          Guest comments
         </h2>
 
         <!-- Comment Form (logged-in only) -->
@@ -128,7 +127,7 @@
               ></textarea>
             </div>
             <button type="submit" class="btn btn-primary comment-submit">
-              <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Post Comment
+              <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Post comment
             </button>
           </form>
         <% } else { %>
@@ -170,7 +169,7 @@
           <% } else { %>
             <div class="no-comments">
               <i class="fa-regular fa-comment-dots" aria-hidden="true"></i>
-              <p>No comments yet. Be the first!</p>
+              <p>No comments yet. Stayed here? Share what it was like.</p>
             </div>
           <% } %>
         </div>
@@ -216,10 +215,10 @@
             maxZoom: 20
           }).addTo(map);
 
-          // Custom Marker Icon (StayHaven theme)
+          // Custom Marker Icon (WanderLust theme)
           const customIcon = L.divIcon({
             className: 'custom-div-icon',
-            html: `<div style="background-color:#6366f1;width:24px;height:24px;border-radius:50%;border:3px solid white;box-shadow:0 2px 5px rgba(0,0,0,0.3);"></div>`,
+            html: `<div style="background-color:#0F766E;width:24px;height:24px;border-radius:50%;border:3px solid white;box-shadow:0 2px 5px rgba(0,0,0,0.3);"></div>`,
             iconSize: [24, 24],
             iconAnchor: [12, 12],
             popupAnchor: [0, -12]
@@ -230,7 +229,7 @@
 
           // Add popup
           marker.bindPopup(`
-            <div style="font-family:Inter,sans-serif;padding:6px 2px;min-width:150px;">
+            <div style="font-family:Geist,sans-serif;padding:6px 2px;min-width:150px;">
               <strong style="font-size:14px;color:#222;">${LISTING_TITLE}</strong>
               <p style="font-size:12px;color:#717171;margin:4px 0 0;">${LISTING_ADDRESS}</p>
             </div>
@@ -239,7 +238,7 @@
         } else {
           // Geocoding failed fallback
           mapEl.innerHTML = `<div class="map-fallback">
-            <i class="fa-solid fa-map" style="font-size:2rem;color:#6366f1;"></i>
+            <i class="fa-solid fa-map" style="font-size:2rem;color:#0F766E;"></i>
             <p>Map unavailable for this location.</p>
           </div>`;
         }
@@ -247,7 +246,7 @@
       .catch(error => {
         console.error('Geocoding error:', error);
         mapEl.innerHTML = `<div class="map-fallback">
-          <i class="fa-solid fa-map" style="font-size:2rem;color:#6366f1;"></i>
+          <i class="fa-solid fa-map" style="font-size:2rem;color:#0F766E;"></i>
           <p>Map unavailable for this location.</p>
         </div>`;
       });

@@ -1,48 +1,51 @@
 /* ============================================================
-   Listings Grid Page — StayHaven
+   Listings Grid Page — WanderLust
    ============================================================ */
 
 .listings-page {
-  padding: 32px 0 60px;
-  min-height: calc(100vh - var(--nav-h) - 60px);
+  padding: 40px 0 80px;
+  min-height: calc(100dvh - var(--nav-h) - 60px);
 }
 
 /* Page heading */
 .page-heading {
-  margin-bottom: 24px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
 }
 .page-heading h1 {
-  font-size: 22px;
+  font-size: clamp(28px, 3.4vw, 40px);
   font-weight: 700;
-  color: var(--text-primary);
+  color: var(--ink);
+}
+.page-heading p { color: var(--ink-2); margin-top: 6px; }
+.page-count {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-2);
 }
 
 /* ---------- Grid ---------- */
 .listings-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-  gap: 28px;
+  gap: 32px 24px;
 }
 
 /* ---------- Listing Card ---------- */
 .listing-card {
   display: flex;
   flex-direction: column;
-  background: var(--bg-card);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  box-shadow: var(--shadow-sm);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-  color: var(--text-primary);
+  color: var(--ink);
   text-decoration: none;
-}
-.listing-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-lg);
+  border-radius: var(--radius-lg);
 }
 .listing-card:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: 2px;
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
 }
 
 /* Image Wrapper */
@@ -50,13 +53,17 @@
   width: 100%;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  background: #eee;
+  border-radius: var(--radius-lg);
+  background: var(--line-soft);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.3s var(--ease);
 }
+.listing-card:hover .card-img-wrap { box-shadow: var(--shadow-lg); }
 .card-img-wrap img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.4s ease;
+  transition: transform 0.5s var(--ease);
 }
 .listing-card:hover .card-img-wrap img {
   transform: scale(1.04);
@@ -64,25 +71,21 @@
 
 /* Card Body */
 .card-body {
-  padding: 14px 16px 18px;
+  padding: 14px 2px 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  align-items: flex-start;
+  gap: 6px;
   flex: 1;
 }
 
-.card-location {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
 .card-title {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--text-primary);
+  font-family: var(--font-body);
+  letter-spacing: -0.01em;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  max-width: 100%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -91,12 +94,15 @@
 
 .card-price {
   font-size: 14px;
-  color: var(--text-secondary);
-  margin-top: 6px;
+  color: var(--ink-2);
+  margin-top: auto;
 }
 .card-price strong {
-  color: var(--text-primary);
-  font-size: 16px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
 }
 
 /* ---------- Empty State ---------- */
@@ -111,8 +117,12 @@
   padding: 40px 20px;
 }
 .empty-icon {
-  font-size: 3rem;
-  color: var(--text-light);
+  font-size: 2rem;
+  color: var(--accent);
+  width: 64px; height: 64px;
+  display: grid; place-items: center;
+  border-radius: var(--radius-lg);
+  background: var(--accent-soft);
 }
 .empty-state h2 {
   font-size: 22px;
@@ -137,7 +147,7 @@
     grid-template-columns: 1fr 1fr;
     gap: 14px;
   }
-  .card-body { padding: 10px 12px 14px; }
+  .card-body { padding: 10px 0 0; }
 }
 @media (max-width: 380px) {
   .listings-grid { grid-template-columns: 1fr; }

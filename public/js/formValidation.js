@@ -1,5 +1,5 @@
 /**
- * StayHaven — Client-Side Form Validation
+ * WanderLust — Client-Side Form Validation
  * Targets any form with [novalidate] attribute.
  * Works for both new-listing and update-listing forms.
  */
@@ -45,11 +45,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (existingErr) existingErr.remove();
 
         if (isValid) {
-            input.style.borderColor = '#22c55e';
-            input.style.boxShadow = '0 0 0 3px rgba(34,197,94,0.12)';
+            input.style.borderColor = '#0F766E';
+            input.style.boxShadow = '0 0 0 3px rgba(15,118,110,0.12)';
         } else {
-            input.style.borderColor = '#6366f1';
-            input.style.boxShadow = '0 0 0 3px rgba(99,102,241,0.12)';
+            input.style.borderColor = '#B3412E';
+            input.style.boxShadow = '0 0 0 3px rgba(179,65,46,0.12)';
             // Insert error message
             const errEl = document.createElement('p');
             errEl.className = 'field-error';

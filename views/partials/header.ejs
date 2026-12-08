@@ -4,15 +4,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="StayHaven — Discover and list unique homes around the world.">
-  <title>StayHaven — Find your next stay</title>
+  <meta name="description" content="WanderLust is a portfolio demo where you can browse and list places to stay. Built with Node.js, Express, MongoDB and EJS.">
+  <meta name="theme-color" content="#F5F7F6">
+  <meta property="og:title" content="WanderLust — find a place to stay">
+  <meta property="og:description" content="Browse and list places to stay. A full-stack portfolio project.">
+  <meta property="og:type" content="website">
+  <title><%= typeof pageTitle !== 'undefined' ? pageTitle + ' · WanderLust' : 'WanderLust — find a place to stay' %></title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F766E'/%3E%3Cpath d='M7 11l4 12 5-9 5 9 4-12' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 
   <!-- Preconnect for speed -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-  <!-- Inter Font -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+  <!-- Fonts: Bricolage Grotesque (display), Geist (body), Geist Mono (data) -->
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"
     rel="stylesheet">
 
   <!-- Font Awesome Icons -->
@@ -23,30 +28,28 @@
   <link rel="stylesheet" href="/css/navbar.css">
 
   <style>
-    /* Navbar inline styles kept here for immediate render, no FOUC */
-    body {
-      padding-top: var(--nav-h, 80px);
-    }
+    body { padding-top: var(--nav-h, 72px); }
   </style>
 </head>
 
 <body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
 
   <!-- ====== NAVBAR ====== -->
   <header class="navbar" role="banner">
     <div class="navbar-inner">
 
       <!-- Brand -->
-      <a href="/" class="nav-brand" aria-label="StayHaven home">
-        <i class="fa-solid fa-house-chimney-window" aria-hidden="true"></i>
-        <span class="brand-text">StayHaven</span>
+      <a href="/" class="nav-brand" aria-label="WanderLust home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M7 11l4 12 5-9 5 9 4-12"/></svg>
+        <span class="brand-text">WanderLust</span>
       </a>
 
       <!-- Search Bar -->
-      <div class="search-container">
+      <div class="search-container"<%- currentPath === '/' ? ' hidden' : '' %>>
         <form action="/search" method="GET" class="search-bar" role="search" aria-label="Search listings">
-          <input type="text" name="query" id="main-search" placeholder="Search destinations..." autocomplete="off"
-            aria-label="Search destinations">
+          <input type="search" name="query" id="main-search" placeholder="Search stays by name" autocomplete="off"
+            aria-label="Search stays by name" value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>">
           <button type="submit" class="search-submit-btn" aria-label="Submit search">
             <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
           </button>
@@ -55,9 +58,13 @@
 
       <!-- Nav Actions -->
       <nav class="nav-actions" aria-label="Site navigation">
-        <a href="/new-listing" class="nav-link-text" id="stayhaven-your-home">
+        <a href="/all-listings" class="nav-link-text<%= currentPath === '/all-listings' ? ' is-active' : '' %>"<%- currentPath === '/all-listings' ? ' aria-current="page"' : '' %>>
+          <i class="fa-regular fa-compass" aria-hidden="true"></i>
+          <span>Explore</span>
+        </a>
+        <a href="/new-listing" class="nav-link-text<%= currentPath === '/new-listing' ? ' is-active' : '' %>" id="wanderlust-your-home"<%- currentPath === '/new-listing' ? ' aria-current="page"' : '' %>>
           <i class="fa-solid fa-plus" aria-hidden="true"></i>
-          <span>Add Listing</span>
+          <span>List a stay</span>
         </a>
 
         <% if (currentUser) { %>
@@ -72,21 +79,19 @@
             </button>
             <div class="user-dropdown" id="user-dropdown" role="menu" aria-label="User menu">
               <div class="dropdown-header">
-                <p class="dropdown-greeting">Hello, <strong>
-                    <%= currentUser.username %>
-                  </strong>!</p>
+                <p class="dropdown-greeting">Signed in as <strong><%= currentUser.username %></strong></p>
               </div>
               <div class="dropdown-divider"></div>
               <a href="/all-listings" class="dropdown-item" role="menuitem">
                 <i class="fa-solid fa-compass" aria-hidden="true"></i> Explore
               </a>
               <a href="/new-listing" class="dropdown-item" role="menuitem">
-                <i class="fa-solid fa-plus-circle" aria-hidden="true"></i> Add Listing
+                <i class="fa-solid fa-plus" aria-hidden="true"></i> List a stay
               </a>
               <div class="dropdown-divider"></div>
-              <form action="/log-out" method="POST" style="margin:0;">
+              <form action="/log-out" method="POST" class="dropdown-form">
                 <button type="submit" class="dropdown-item dropdown-logout" role="menuitem">
-                  <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Log Out
+                  <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Log out
                 </button>
               </form>
             </div>
@@ -95,8 +100,8 @@
           <% } else { %>
             <!-- Guest Auth Links -->
             <div class="auth-nav">
-              <a href="/log-in" class="auth-link-login">Log In</a>
-              <a href="/new-user" class="auth-link-signup">Sign Up</a>
+              <a href="/log-in" class="auth-link-login">Log in</a>
+              <a href="/new-user" class="auth-link-signup">Sign up</a>
             </div>
             <% } %>
       </nav>

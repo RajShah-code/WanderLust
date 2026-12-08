@@ -1,6 +1,6 @@
-# 🏠 StayHaven — Full-Stack Rental Listing Platform
+# 🏠 WanderLust — Full-Stack Rental Listing Platform
 
-StayHaven is a full-stack rental listing web app inspired by Airbnb, built with **Node.js**, **Express**, **MongoDB**, and **EJS**. It allows users to register, log in, create and manage property listings, and leave comments on listings.
+WanderLust is a full-stack rental listing web app inspired by Airbnb, built with **Node.js**, **Express**, **MongoDB**, and **EJS**. It allows users to register, log in, create and manage property listings, and leave comments on listings.
 
 ---
 
@@ -8,7 +8,7 @@ StayHaven is a full-stack rental listing web app inspired by Airbnb, built with 
 
 > **Stack:** Node.js · Express · MongoDB · Mongoose · EJS · Passport.js · Leaflet + Geoapify
 
-![StayHaven screenshot](docs/screenshot.png)
+![WanderLust screenshot](docs/screenshot.png)
 <!-- TODO: add a screenshot at docs/screenshot.png -->
 
 ---
@@ -22,7 +22,8 @@ StayHaven is a full-stack rental listing web app inspired by Airbnb, built with 
 - 🔍 **Search Functionality** — Search listings by title (case-insensitive)
 - 🖼️ **Auto Image Assignment** — Fallback to a curated pool of Pexels images when no image URL is provided
 - 🔒 **Authorization Guards** — Only the listing/comment author can edit or delete their own content
-- 📱 **Responsive Design** — Clean, modern UI with an indigo theme that adapts to all screen sizes
+- 📱 **Responsive, accessible UI** — Works down to phone widths, with a skip link, visible keyboard focus and reduced-motion support
+- 🧭 **Helpful empty and error states** — Clear messages for empty search results and a custom 404 page
 - 🔔 **Flash Messages** — Success and error notifications on key user actions
 
 ---
@@ -45,7 +46,8 @@ WanderLust/
 │   └── user.js             # Mongoose schema for users (with passport-local-mongoose)
 │
 ├── views/
-│   ├── home.ejs            # Landing / home page
+│   ├── home.ejs            # Home page with search and the latest listings
+│   ├── notFound.ejs        # Custom 404 page
 │   ├── allListings.ejs     # Grid of all listings with search results & flash messages
 │   ├── listingDetails.ejs  # Single listing detail page with comments
 │   ├── newListing.ejs      # Form to create a new listing

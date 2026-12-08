@@ -1,20 +1,20 @@
 <%- include('partials/header') %>
 <link rel="stylesheet" href="/css/forms.css">
 
-<div class="form-page page-enter">
+<div id="main-content" class="form-page page-enter" role="main">
   <div class="container">
     <div class="form-card">
 
       <div class="form-card-header">
-        <h1><i class="fa-solid fa-house-circle-plus" style="color:var(--brand);margin-right:10px;"></i>Add a New Listing</h1>
-        <p>Fill in the details below to list your property on StayHaven.</p>
+        <h1><i class="fa-solid fa-house-circle-plus" style="color:var(--brand);margin-right:10px;"></i>List a stay</h1>
+        <p>Guests see this on your listing page. You can edit it any time.</p>
       </div>
 
       <form action="/new-listing" method="POST" class="listing-form" id="new-listing-form" novalidate>
 
         <!-- Title -->
         <div class="form-group">
-          <label for="title">Property Title <span style="color:var(--brand)">*</span></label>
+          <label for="title">Title <span style="color:var(--brand)">*</span></label>
           <input
             type="text"
             id="title"
@@ -51,7 +51,7 @@
             placeholder="https://example.com/photo.jpg"
             id="image-url-input"
           >
-          <p class="form-hint">Leave blank to auto-assign a beautiful photo.</p>
+          <p class="form-hint">Leave blank and we’ll add a stock photo for you.</p>
           <!-- Live Preview -->
           <div class="img-preview-wrap" id="img-preview-wrap">
             <img src="" alt="Image preview" id="img-preview">
@@ -104,7 +104,7 @@
             <i class="fa-solid fa-xmark"></i> Cancel
           </a>
           <button type="submit" class="btn btn-primary">
-            <i class="fa-solid fa-plus"></i> Create Listing
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> Publish listing
           </button>
         </div>
 

@@ -8,7 +8,7 @@
     align-items: center;
     justify-content: center;
     padding: 48px 20px 64px;
-    background: linear-gradient(135deg, #f5f3ff 0%, #f7f7f7 60%, #e0e7ff 100%);
+    background: linear-gradient(135deg, #F5F7F6 0%, #f7f7f7 60%, #E2F0ED 100%);
   }
 
   /* ---- Card ---- */
@@ -30,20 +30,20 @@
   }
   .auth-brand-icon i {
     font-size: 3rem;
-    color: var(--brand, #6366f1);
+    color: var(--brand, #0F766E);
   }
 
   /* ---- Headings ---- */
   .auth-card h2 {
     font-size: 26px;
     font-weight: 800;
-    color: #222;
+    color: var(--ink);
     text-align: center;
     margin-bottom: 6px;
   }
   .auth-card .auth-sub {
     text-align: center;
-    color: #717171;
+    color: var(--ink-2);
     font-size: 14px;
     margin-bottom: 32px;
     line-height: 1.5;
@@ -51,8 +51,8 @@
   .auth-card .auth-demo-note {
     text-align: center;
     font-size: 13px;
-    color: #4f46e5;
-    background: rgba(99, 102, 241, 0.08);
+    color: #0B5952;
+    background: rgba(15, 118, 110, 0.08);
     border-radius: 8px;
     padding: 8px 12px;
     margin: -20px 0 24px;
@@ -63,9 +63,9 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    background: #fdecea;
-    color: #c62828;
-    border: 1px solid #ffcdd2;
+    background: var(--danger-soft);
+    color: var(--danger);
+    border: 1px solid color-mix(in srgb, var(--danger) 25%, transparent);
     border-radius: 10px;
     padding: 12px 16px;
     font-size: 14px;
@@ -90,7 +90,7 @@
   .af-group label {
     font-size: 13px;
     font-weight: 700;
-    color: #222;
+    color: var(--ink);
     letter-spacing: 0.1px;
   }
 
@@ -98,19 +98,19 @@
   .af-input {
     width: 100%;
     padding: 14px 16px;
-    border: 1.5px solid #ddd;
+    border: 1px solid var(--line);
     border-radius: 12px;
     font-size: 15px;
-    font-family: 'Inter', sans-serif;
-    color: #222;
+    font-family: 'Geist', sans-serif;
+    color: var(--ink);
     background: #fff;
     outline: none;
     transition: border-color 0.2s, box-shadow 0.2s;
   }
-  .af-input::placeholder { color: #aaa; }
+  .af-input::placeholder { color: var(--ink-3); }
   .af-input:focus {
-    border-color: var(--brand, #6366f1);
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+    border-color: var(--brand, #0F766E);
+    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
   }
 
   /* ---- Password wrapper ---- */
@@ -123,24 +123,24 @@
     transform: translateY(-50%);
     background: none;
     border: none;
-    color: #aaa;
+    color: var(--ink-3);
     font-size: 15px;
     cursor: pointer;
     padding: 4px;
     transition: color 0.2s;
     line-height: 1;
   }
-  .pw-toggle:hover { color: #444; }
+  .pw-toggle:hover { color: var(--ink); }
 
   /* ---- Submit button ---- */
   .auth-submit {
     width: 100%;
     padding: 15px;
-    background: var(--brand, #6366f1);
+    background: var(--brand, #0F766E);
     color: #fff;
     font-size: 16px;
     font-weight: 700;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Geist', sans-serif;
     border: none;
     border-radius: 12px;
     cursor: pointer;
@@ -151,14 +151,14 @@
     transition: background 0.2s, transform 0.15s;
     margin-top: 4px;
   }
-  .auth-submit:hover { background: var(--brand-dark, #4f46e5); transform: scale(1.015); }
+  .auth-submit:hover { background: var(--brand-dark, #0B5952); transform: scale(1.015); }
   .auth-submit:active { transform: scale(0.98); }
 
   /* ---- Strength indicator (signup) ---- */
   .pw-strength-bar {
     height: 4px;
     border-radius: 4px;
-    background: #eee;
+    background: var(--line-soft);
     margin-top: 8px;
     overflow: hidden;
   }
@@ -172,20 +172,20 @@
     font-size: 11px;
     font-weight: 600;
     margin-top: 4px;
-    color: #aaa;
+    color: var(--ink-3);
   }
 
   /* ---- Footer link ---- */
   .auth-card-footer {
     margin-top: 24px;
     padding-top: 20px;
-    border-top: 1px solid #f0f0f0;
+    border-top: 1px solid var(--line-soft);
     text-align: center;
     font-size: 14px;
-    color: #717171;
+    color: var(--ink-2);
   }
   .auth-card-footer a {
-    color: var(--brand, #6366f1);
+    color: var(--brand, #0F766E);
     font-weight: 700;
     text-decoration: none;
   }
@@ -194,11 +194,11 @@
   /* ---- Terms note ---- */
   .auth-terms {
     font-size: 12px;
-    color: #aaa;
+    color: var(--ink-3);
     text-align: center;
     line-height: 1.5;
   }
-  .auth-terms a { color: #717171; text-decoration: underline; }
+  .auth-terms a { color: var(--ink-2); text-decoration: underline; }
 
   /* ---- Responsive ---- */
   @media (max-width: 520px) {
@@ -207,7 +207,7 @@
   }
 </style>
 
-<main class="auth-page" role="main">
+<main id="main-content" class="auth-page">
   <div class="auth-card">
 
     <!-- Brand -->
@@ -216,7 +216,7 @@
     </div>
 
     <h2>Create an account</h2>
-    <p class="auth-sub">Join StayHaven to explore and list unique stays worldwide.</p>
+    <p class="auth-sub">Join WanderLust to explore and list unique stays worldwide.</p>
     <p class="auth-demo-note" role="note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Demo project for learning purposes. Please don't use a real password.</p>
 
     <!-- Flash error -->
@@ -324,11 +324,11 @@
       if (/[^A-Za-z0-9]/.test(v)) score++;
 
       const levels = [
-        { pct: '0%',   color: '#eee',    text: '' },
-        { pct: '25%',  color: 'var(--brand, #6366f1)', text: 'Weak' },
-        { pct: '50%',  color: '#FF9800', text: 'Fair' },
-        { pct: '75%',  color: '#2196F3', text: 'Good' },
-        { pct: '100%', color: '#4CAF50', text: 'Strong' },
+        { pct: '0%',   color: '#E9EEEC', text: '' },
+        { pct: '25%',  color: '#B3412E', text: 'Weak' },
+        { pct: '50%',  color: '#C2852B', text: 'Fair' },
+        { pct: '75%',  color: '#5E8F6E', text: 'Good' },
+        { pct: '100%', color: '#0F766E', text: 'Strong' },
       ];
       const level = levels[Math.min(score, 4)];
       fill.style.width = level.pct;

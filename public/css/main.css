@@ -1,33 +1,63 @@
 /* ============================================================
-   StayHaven — Global Design System
-   Font: Inter | Brand: #6366f1 | Bg: #F7F7F7
+   WanderLust — Global Design System
+   Type: Bricolage Grotesque (display) · Geist (body) · Geist Mono (data)
+   Palette: paper #F5F7F6 · ink #14201D · lagoon #0F766E
    ============================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-
-/* ---------- CSS Variables ---------- */
+/* ---------- Design tokens ---------- */
 :root {
-  --brand:        #6366f1; /* Premium Royal Indigo */
-  --brand-dark:   #4f46e5; /* Deep Royal Indigo */
-  --brand-light:  rgba(99, 102, 241, 0.1);
-  --text-primary:   #222222;
-  --text-secondary: #717171;
-  --text-light:     #AAAAAA;
-  --bg-page:   #F7F7F7;
-  --bg-card:   #FFFFFF;
-  --bg-input:  #FFFFFF;
-  --border:    #DDDDDD;
-  --border-light: #EBEBEB;
-  --shadow-sm:  0 1px 4px rgba(0,0,0,.06);
-  --shadow-md:  0 4px 16px rgba(0,0,0,.08);
-  --shadow-lg:  0 8px 28px rgba(0,0,0,.10);
-  --radius-sm:  8px;
-  --radius-md:  12px;
+  /* Palette: one accent, one cool-tinted gray family */
+  --paper:        #F5F7F6;
+  --surface:      #FFFFFF;
+  --ink:          #14201D;
+  --ink-2:        #51605B;
+  --ink-3:        #8A9893;
+  --line:         #DCE3E0;
+  --line-soft:    #E9EEEC;
+  --accent:       #0F766E;
+  --accent-ink:   #0B5952;
+  --accent-soft:  #E2F0ED;
+  --danger:       #B3412E;
+  --danger-soft:  #F8E9E5;
+
+  /* Legacy names kept so existing page styles pick up the new palette */
+  --brand:        var(--accent);
+  --brand-dark:   var(--accent-ink);
+  --brand-light:  var(--accent-soft);
+  --text-primary:   var(--ink);
+  --text-secondary: var(--ink-2);
+  --text-light:     var(--ink-3);
+  --bg-page:   var(--paper);
+  --bg-card:   var(--surface);
+  --bg-input:  var(--surface);
+  --border:    var(--line);
+  --border-light: var(--line-soft);
+
+  /* Type */
+  --font-display: 'Bricolage Grotesque', 'Geist', system-ui, sans-serif;
+  --font-body:    'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono:    'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  /* Depth: shadows tinted with the ink hue, single light source from above */
+  --shadow-sm:  0 1px 2px rgba(20, 32, 29, .06), 0 1px 1px rgba(20, 32, 29, .04);
+  --shadow-md:  0 6px 18px -6px rgba(20, 32, 29, .14);
+  --shadow-lg:  0 18px 40px -12px rgba(20, 32, 29, .22);
+
+  /* Radius: tighter inside, softer on containers */
+  --radius-sm:  6px;
+  --radius-md:  10px;
   --radius-lg:  16px;
-  --radius-xl:  24px;
+  --radius-xl:  22px;
   --radius-full: 9999px;
-  --nav-h: 80px;
-  --transition: 0.2s ease;
+
+  --nav-h: 72px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --transition: 0.2s var(--ease);
+
+  /* Layering scale */
+  --z-nav: 100;
+  --z-dropdown: 110;
+  --z-skip: 120;
 }
 
 /* ---------- Base Reset ---------- */
@@ -40,18 +70,73 @@
 html { scroll-behavior: smooth; }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  background-color: var(--bg-page);
-  color: var(--text-primary);
+  font-family: var(--font-body);
+  background-color: var(--paper);
+  color: var(--ink);
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+p { text-wrap: pretty; }
 
 a { text-decoration: none; color: inherit; }
 img { display: block; max-width: 100%; }
 button { cursor: pointer; font-family: inherit; }
 input, textarea, select { font-family: inherit; }
+
+/* Visible keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Skip link for keyboard users */
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: var(--z-skip);
+  background: var(--ink);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 14px;
+  transition: top var(--transition);
+}
+.skip-link:focus { top: 12px; }
+
+/* ---------- Signature: postmark location label ---------- */
+.postmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  border: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: var(--radius-sm);
+  padding: 3px 8px;
+  background: color-mix(in srgb, var(--accent-soft) 60%, transparent);
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.price, .tabular { font-variant-numeric: tabular-nums; }
 
 /* ---------- Page Entry Animation ---------- */
 @keyframes fadeUp {
@@ -59,7 +144,7 @@ input, textarea, select { font-family: inherit; }
   to   { opacity: 1; transform: translateY(0); }
 }
 .page-enter {
-  animation: fadeUp 0.4s var(--transition) both;
+  animation: fadeUp 0.45s var(--ease) both;
 }
 
 /* ---------- Flash Messages ---------- */
@@ -80,14 +165,14 @@ input, textarea, select { font-family: inherit; }
   animation: fadeUp 0.3s ease both;
 }
 .flash-msg.success {
-  background: #E8F5E9;
-  color: #2E7D32;
-  border: 1px solid #C8E6C9;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
 }
 .flash-msg.error {
-  background: #FDECEA;
-  color: #C62828;
-  border: 1px solid #FFCDD2;
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid color-mix(in srgb, var(--danger) 25%, transparent);
 }
 .flash-close {
   background: none;
@@ -107,37 +192,48 @@ input, textarea, select { font-family: inherit; }
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 12px 24px;
-  border-radius: var(--radius-full);
+  padding: 12px 22px;
+  border-radius: var(--radius-md);
   font-size: 15px;
   font-weight: 600;
   border: none;
-  transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+  transition: background var(--transition), transform var(--transition), box-shadow var(--transition), border-color var(--transition);
 }
 .btn-primary {
   background: var(--brand);
   color: #fff;
 }
 .btn-primary:hover {
-  background: var(--brand-dark);
-  transform: scale(1.02);
+  background: var(--accent-ink);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
 }
-.btn-primary:active { transform: scale(0.98); }
+.btn-primary:active, .btn-secondary:active, .btn-danger:active { transform: translateY(1px); box-shadow: none; }
 .btn-secondary {
   background: #fff;
   color: var(--text-primary);
   border: 1.5px solid var(--border);
 }
 .btn-secondary:hover {
-  background: var(--bg-page);
-  transform: scale(1.02);
+  border-color: var(--ink-3);
+  background: var(--paper);
 }
 .btn-danger {
-  background: #fff0f0;
-  color: var(--brand);
-  border: 1.5px solid #ffcdd2;
+  background: var(--surface);
+  color: var(--danger);
+  border: 1.5px solid color-mix(in srgb, var(--danger) 35%, transparent);
 }
-.btn-danger:hover { background: #ffdad6; }
+.btn-danger:hover { background: var(--danger-soft); }
+.btn-link {
+  background: none;
+  padding: 0;
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.btn-link:hover { color: var(--ink); }
 
 /* ---------- Form Group ---------- */
 .form-group {
@@ -170,7 +266,7 @@ textarea.form-control { resize: vertical; min-height: 100px; }
 
 /* ---------- Auth Card ---------- */
 .auth-page {
-  min-height: calc(100vh - var(--nav-h));
+  min-height: calc(100dvh - var(--nav-h));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -213,16 +309,16 @@ textarea.form-control { resize: vertical; min-height: 100px; }
 /* ---------- Inline form error ---------- */
 .field-error {
   font-size: 12px;
-  color: var(--brand);
+  color: var(--danger);
   margin-top: 4px;
   font-weight: 500;
 }
 
 /* ---------- Footer ---------- */
 footer.site-footer {
-  background: #fff;
-  border-top: 1px solid var(--border-light);
-  padding: 20px 24px;
+  background: var(--surface);
+  border-top: 1px solid var(--line-soft);
+  padding: 28px 24px 32px;
 }
 .footer-inner {
   max-width: 1280px;
@@ -257,6 +353,16 @@ footer.site-footer {
 @media (max-width: 768px) {
   .auth-card { padding: 32px 24px; }
   :root { --nav-h: 64px; }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 @media (max-width: 480px) {
   .footer-inner { justify-content: center; text-align: center; }
