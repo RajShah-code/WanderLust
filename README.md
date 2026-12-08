@@ -1,6 +1,6 @@
-# 🏠 Airbnb Clone — Full-Stack Rental Listing Platform
+# 🏠 StayHaven — Full-Stack Rental Listing Platform
 
-A full-stack web application inspired by Airbnb, built with **Node.js**, **Express**, **MongoDB**, and **EJS**. It allows users to register, log in, create and manage property listings, and leave comments on listings.
+StayHaven is a full-stack rental listing web app inspired by Airbnb, built with **Node.js**, **Express**, **MongoDB**, and **EJS**. It allows users to register, log in, create and manage property listings, and leave comments on listings.
 
 ---
 
@@ -22,7 +22,7 @@ A full-stack web application inspired by Airbnb, built with **Node.js**, **Expre
 - 🔍 **Search Functionality** — Search listings by title (case-insensitive)
 - 🖼️ **Auto Image Assignment** — Fallback to a curated pool of Pexels images when no image URL is provided
 - 🔒 **Authorization Guards** — Only the listing/comment author can edit or delete their own content
-- 📱 **Responsive Design** — Clean, Airbnb-inspired UI that adapts to all screen sizes
+- 📱 **Responsive Design** — Clean, modern UI with an indigo theme that adapts to all screen sizes
 - 🔔 **Flash Messages** — Success and error notifications on key user actions
 
 ---
@@ -32,7 +32,7 @@ A full-stack web application inspired by Airbnb, built with **Node.js**, **Expre
 The app follows an MVC-style layout: **Models** (Mongoose schemas in `models/`), **Views** (EJS templates in `views/`), and the controller/route logic, which currently lives in `app.js` with shared auth checks in `middleware.js`.
 
 ```
-Project-4(Airbnb)/
+WanderLust/
 ├── app.js                  # Main Express app — all routes & server logic
 ├── middleware.js           # Auth & authorization middleware functions
 ├── imageLinks.js           # Pool of fallback Pexels image URLs
