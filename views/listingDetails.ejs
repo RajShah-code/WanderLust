@@ -1,286 +1,141 @@
 <%- include('partials/header') %>
-<link rel="stylesheet" href="/css/listingDetail.css">
 
-<main id="main-content" class="detail-page page-enter">
-  <div class="container">
+<% const place = [listing.location, listing.country].filter(Boolean).join(', '); %>
+<% const isOwner = currentUser && listing.owner && currentUser._id.equals(listing.owner._id); %>
+<% const comments = listing.comments || []; %>
 
-    <!-- Flash Messages -->
-    <% if (typeof success !== 'undefined' && success && success.length > 0) { %>
-      <div class="flash-msg success" role="alert">
-        <span><i class="fa-solid fa-circle-check"></i> <%= success %></span>
-        <button class="flash-close" onclick="this.parentElement.remove()" aria-label="Close">&times;</button>
-      </div>
-    <% } %>
-    <% if (typeof error !== 'undefined' && error && error.length > 0) { %>
-      <div class="flash-msg error" role="alert">
-        <span><i class="fa-solid fa-exclamation-circle"></i> <%= error %></span>
-        <button class="flash-close" onclick="this.parentElement.remove()" aria-label="Close">&times;</button>
-      </div>
-    <% } %>
+<main id="main" class="wrap">
+  <%- include('partials/flash') %>
 
-    <!-- Back Link -->
-    <a href="/all-listings" class="back-link" aria-label="Back to all listings">
-      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to listings
-    </a>
+  <a class="back" href="/all-listings"><i class="ph ph-arrow-left" aria-hidden="true"></i>All stays</a>
 
-    <!-- Hero Image -->
-    <div class="detail-hero">
-      <img
-        src="<%= listing.image %>"
-        alt="<%= listing.title %>"
-        loading="eager"
-        onerror="this.src='https://images.pexels.com/photos/259588/pexels-photo-259588.jpeg'"
-      >
+  <div class="detail">
+    <div class="detail-photo">
+      <img src="<%= listing.image %>" alt="<%= listing.title %>"
+        onerror="this.onerror=null;this.src='https://images.pexels.com/photos/259588/pexels-photo-259588.jpeg'">
     </div>
 
-    <!-- Content Grid -->
-    <div class="detail-grid">
-
-      <!-- Left Column: Info -->
-      <section class="detail-info" aria-label="Listing details">
-
-        <% if (listing.location || listing.country) { %>
-          <p class="detail-location">
-            <span class="postmark"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><%= [listing.location, listing.country].filter(Boolean).join(' · ') %></span>
-          </p>
-        <% } %>
-
-        <h1 class="detail-title"><%= listing.title %></h1>
-
+    <aside class="ticket" aria-label="Stay summary">
+      <% if (listing.location || listing.country) { %>
+        <span class="board board--md"><%= listing.location || listing.country %></span>
+      <% } %>
+      <div>
+        <h1><%= listing.title %></h1>
         <% if (listing.owner) { %>
-          <p class="detail-host">
-            Hosted by <strong><%= listing.owner.username %></strong>
-          </p>
+          <p class="ticket-host" style="margin-top:8px">Hosted by <strong><%= listing.owner.username %></strong><% if (listing.country && listing.location) { %> · <%= listing.country %><% } %></p>
         <% } %>
+      </div>
 
-        <div class="detail-divider"></div>
+      <div class="ticket-price">
+        <span class="num">$<%= (listing.price || 0).toLocaleString() %></span>
+        <span>per night</span>
+      </div>
 
-        <p class="detail-description"><%= listing.description %></p>
+      <p class="ticket-note"><i class="ph ph-info" aria-hidden="true"></i>This is a demo listing. Prices are examples and stays can’t be booked.</p>
 
-        <div class="detail-divider"></div>
-
-        <!-- Price Box -->
-        <div class="price-box">
-          <div class="price-main">
-            <span class="price-amount">$<%= listing.price.toLocaleString() %></span>
-            <span class="price-unit"> / night</span>
-          </div>
-          <p class="price-note">Taxes and fees may apply</p>
+      <% if (isOwner) { %>
+        <div class="owner-actions">
+          <a class="btn btn-line" href="/update-listings/<%= listing._id %>"><i class="ph ph-pencil-simple" aria-hidden="true"></i>Edit listing</a>
+          <form action="/listings/<%= listing._id %>?_method=DELETE" method="POST"
+            data-confirm="Delete “<%= listing.title %>”? This removes the listing and its comments for good.">
+            <button class="btn btn-danger" type="submit"><i class="ph ph-trash" aria-hidden="true"></i>Delete</button>
+          </form>
         </div>
+      <% } %>
+    </aside>
+  </div>
 
-        <!-- Actions: only for the listing owner -->
-        <% if (currentUser && listing.owner && currentUser._id.equals(listing.owner._id)) { %>
-          <div class="detail-actions" role="group" aria-label="Listing actions">
-            <a href="/update-listings/<%= listing._id %>" class="btn btn-secondary">
-              <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Edit listing
-            </a>
-            <form action="/listings/<%= listing._id %>?_method=DELETE" method="POST" style="margin:0;" id="delete-form">
-              <button type="submit" class="btn btn-danger" id="delete-btn">
-                <i class="fa-solid fa-trash-can" aria-hidden="true"></i> Delete
-              </button>
-            </form>
-          </div>
-        <% } %>
-        
-        <!-- Map Section -->
-        <div class="map-section" id="map-section">
-          <div class="map-header">
-            <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>
-            <h2 class="map-heading">Where you'll be</h2>
-          </div>
-          <% const mapAddress = encodeURIComponent((listing.location || '') + ', ' + (listing.country || '')); %>
-          <p class="map-address">
-            <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-            <%= listing.location %><% if (listing.location && listing.country) { %>, <% } %><%= listing.country %>
-          </p>
-          <div id="listing-map" class="listing-map" aria-label="Map showing listing location"></div>
-        </div>
-
+  <div class="detail-body">
+    <div>
+      <section class="prose" aria-labelledby="about-title">
+        <h2 id="about-title">About this stay</h2>
+        <p><%= listing.description %></p>
       </section>
 
-      <!-- Right Column: Comments -->
-      <aside class="detail-comments" aria-label="Comments">
-
-        <h2 class="comments-heading">
-          <i class="fa-solid fa-comments" aria-hidden="true"></i>
-          Guest comments
-        </h2>
-
-        <!-- Comment Form (logged-in only) -->
-        <% if (currentUser) { %>
-          <form
-            action="/listings/<%= listing._id %>/comments"
-            method="POST"
-            class="comment-form"
-            id="comment-form"
-            novalidate
-          >
-            <div class="form-group">
-              <label for="commentText">Leave a comment</label>
-              <textarea
-                id="commentText"
-                name="comment[text]"
-                placeholder="Share your experience..."
-                class="form-control comment-textarea"
-                required
-                rows="4"
-              ></textarea>
-            </div>
-            <button type="submit" class="btn btn-primary comment-submit">
-              <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Post comment
-            </button>
-          </form>
-        <% } else { %>
-          <div class="login-prompt">
-            <i class="fa-solid fa-lock" aria-hidden="true"></i>
-            <p><a href="/log-in">Log in</a> to leave a comment.</p>
-          </div>
-        <% } %>
-
-        <!-- Comment List -->
-        <div class="comments-list" aria-live="polite">
-          <% if (listing.comments && listing.comments.length > 0) { %>
-            <% listing.comments.forEach(comment => { %>
-              <div class="comment-card">
-                <div class="comment-avatar" aria-hidden="true">
-                  <%= comment.author?.username?.charAt(0).toUpperCase() || '?' %>
-                </div>
-                <div class="comment-body">
-                  <div class="comment-meta">
-                    <strong><%= comment.author?.username || 'Anonymous' %></strong>
-                  </div>
-                  <p class="comment-text"><%= comment.text %></p>
-
-                  <!-- Delete button — only for the comment author -->
-                  <% if (currentUser && currentUser._id.equals(comment.author?._id)) { %>
-                    <form
-                      action="/listings/<%= listing._id %>/comments/<%= comment._id %>?_method=DELETE"
-                      method="POST"
-                      style="margin:0;"
-                    >
-                      <button type="submit" class="comment-delete-btn" aria-label="Delete this comment">
-                        <i class="fa-solid fa-trash-can" aria-hidden="true"></i> Delete
-                      </button>
-                    </form>
-                  <% } %>
-                </div>
-              </div>
-            <% }) %>
-          <% } else { %>
-            <div class="no-comments">
-              <i class="fa-regular fa-comment-dots" aria-hidden="true"></i>
-              <p>No comments yet. Stayed here? Share what it was like.</p>
-            </div>
-          <% } %>
+      <section class="map-block" aria-labelledby="map-title">
+        <h2 id="map-title" style="font-size:22px;margin-bottom:6px">Where it is</h2>
+        <% if (place) { %><p class="map-place"><i class="ph ph-map-pin" aria-hidden="true"></i><%= place %></p><% } %>
+        <div id="listing-map" class="map" role="region" aria-label="Map of <%= place || 'the listing location' %>">
+          <div class="map-fallback"><i class="ph ph-map-trifold" aria-hidden="true"></i><p>Loading map…</p></div>
         </div>
-
-      </aside>
+      </section>
     </div>
 
+    <section class="panel" aria-labelledby="comments-title">
+      <h2 id="comments-title">Guest comments <span class="num"><%= comments.length %></span></h2>
+
+      <% if (currentUser) { %>
+        <form action="/listings/<%= listing._id %>/comments" method="POST" class="comment-form" id="comment-form" data-busy>
+          <label for="commentText" class="sr-only">Your comment</label>
+          <textarea id="commentText" name="comment[text]" class="input" rows="3"
+            placeholder="Stayed here? Say what it was like." aria-describedby="comment-error"></textarea>
+          <p id="comment-error" class="field-error" hidden>Write something before posting.</p>
+          <button class="btn btn-ink" type="submit">Post comment</button>
+        </form>
+      <% } else { %>
+        <p class="signin-note"><a class="link" href="/log-in">Log in</a> to leave a comment.</p>
+      <% } %>
+
+      <% if (comments.length === 0) { %>
+        <p class="comment-empty">No comments yet.</p>
+      <% } else { %>
+        <ul class="comments">
+          <% comments.forEach(c => { %>
+            <li class="comment">
+              <span class="comment-initial" aria-hidden="true"><%= (c.author && c.author.username ? c.author.username.charAt(0) : '?').toUpperCase() %></span>
+              <div>
+                <p class="comment-name"><%= c.author && c.author.username ? c.author.username : 'Former guest' %></p>
+                <p class="comment-text"><%= c.text %></p>
+                <% if (currentUser && c.author && currentUser._id.equals(c.author._id)) { %>
+                  <form action="/listings/<%= listing._id %>/comments/<%= c._id %>?_method=DELETE" method="POST">
+                    <button class="comment-delete" type="submit"><i class="ph ph-trash" aria-hidden="true"></i>Delete comment</button>
+                  </form>
+                <% } %>
+              </div>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </section>
   </div>
 </main>
 
-<!-- Leaflet & Geoapify Map API -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
-     crossorigin=""/>
+  integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-     crossorigin=""></script>
-
+  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
-  // Passed securely from server via res.locals
-  const MAP_KEY = '<%= mapKey %>';
-  const LISTING_ADDRESS = '<%= (listing.location || '') + ", " + (listing.country || "") %>';
-  const LISTING_TITLE   = '<%= listing.title.replace(/'/g, "&#39;") %>';
+  (() => {
+    // Values are JSON-encoded with "<" escaped, so user content can't break out of this script
+    const MAP_KEY = <%- JSON.stringify(mapKey || '').replace(/</g, '\\u003c') %>;
+    const PLACE = <%- JSON.stringify(place).replace(/</g, '\\u003c') %>;
+    const el = document.getElementById('listing-map');
+    const fail = (msg) => {
+      el.innerHTML = '<div class="map-fallback"><i class="ph ph-map-trifold" aria-hidden="true"></i><p></p></div>';
+      el.querySelector('p').textContent = msg;
+    };
+    if (!PLACE) return fail('No location was given for this stay.');
+    if (!MAP_KEY || typeof L === 'undefined') return fail('The map isn’t available right now.');
 
-  document.addEventListener("DOMContentLoaded", () => {
-    const mapEl = document.getElementById('listing-map');
-    if (!mapEl) return;
-
-    // Use Geoapify Geocoding API to convert city/country to lat/lon
-    fetch(`https://api.geoapify.com/v1/geocode/search?text=${encodeURIComponent(LISTING_ADDRESS)}&apiKey=${MAP_KEY}`)
-      .then(response => response.json())
-      .then(result => {
-        if (result.features && result.features.length > 0) {
-          const lat = result.features[0].geometry.coordinates[1];
-          const lon = result.features[0].geometry.coordinates[0];
-
-          // Initialize Leaflet map
-          const map = L.map('listing-map').setView([lat, lon], 12);
-
-          // Add Geoapify tile layer (using OSM Carto style)
-          L.tileLayer(`https://maps.geoapify.com/v1/tile/osm-carto/{z}/{x}/{y}.png?apiKey=${MAP_KEY}`, {
-            attribution: 'Powered by <a href="https://www.geoapify.com/" target="_blank">Geoapify</a> | <a href="https://openmaptiles.org/" target="_blank">© OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright" target="_blank">© OSM</a>',
-            maxZoom: 20
-          }).addTo(map);
-
-          // Custom Marker Icon (WanderLust theme)
-          const customIcon = L.divIcon({
-            className: 'custom-div-icon',
-            html: `<div style="background-color:#0F766E;width:24px;height:24px;border-radius:50%;border:3px solid white;box-shadow:0 2px 5px rgba(0,0,0,0.3);"></div>`,
-            iconSize: [24, 24],
-            iconAnchor: [12, 12],
-            popupAnchor: [0, -12]
-          });
-
-          // Add marker
-          const marker = L.marker([lat, lon], {icon: customIcon}).addTo(map);
-
-          // Add popup
-          marker.bindPopup(`
-            <div style="font-family:Geist,sans-serif;padding:6px 2px;min-width:150px;">
-              <strong style="font-size:14px;color:#222;">${LISTING_TITLE}</strong>
-              <p style="font-size:12px;color:#717171;margin:4px 0 0;">${LISTING_ADDRESS}</p>
-            </div>
-          `).openPopup();
-
-        } else {
-          // Geocoding failed fallback
-          mapEl.innerHTML = `<div class="map-fallback">
-            <i class="fa-solid fa-map" style="font-size:2rem;color:#0F766E;"></i>
-            <p>Map unavailable for this location.</p>
-          </div>`;
-        }
+    fetch('https://api.geoapify.com/v1/geocode/search?text=' + encodeURIComponent(PLACE) + '&apiKey=' + MAP_KEY)
+      .then(r => r.json())
+      .then(data => {
+        const f = data.features && data.features[0];
+        if (!f) return fail('We couldn’t find “' + PLACE + '” on the map.');
+        const [lon, lat] = f.geometry.coordinates;
+        el.innerHTML = '';
+        const map = L.map(el, { scrollWheelZoom: false }).setView([lat, lon], 11);
+        L.tileLayer('https://maps.geoapify.com/v1/tile/positron/{z}/{x}/{y}.png?apiKey=' + MAP_KEY, {
+          maxZoom: 20,
+          attribution: 'Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener">Geoapify</a> | © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+        }).addTo(map);
+        L.marker([lat, lon], {
+          icon: L.divIcon({ className: '', html: '<div class="map-pin"></div>', iconSize: [22, 22], iconAnchor: [11, 11] }),
+          title: PLACE
+        }).addTo(map);
       })
-      .catch(error => {
-        console.error('Geocoding error:', error);
-        mapEl.innerHTML = `<div class="map-fallback">
-          <i class="fa-solid fa-map" style="font-size:2rem;color:#0F766E;"></i>
-          <p>Map unavailable for this location.</p>
-        </div>`;
-      });
-  });
-</script>
-
-<script>
-  // Comment textarea shake on empty submit
-  const commentForm = document.getElementById('comment-form');
-  const textArea = document.getElementById('commentText');
-  if (commentForm && textArea) {
-    commentForm.addEventListener('submit', function(e) {
-      if (!textArea.value.trim()) {
-        e.preventDefault();
-        textArea.classList.add('shake-error');
-        textArea.focus();
-        setTimeout(() => textArea.classList.remove('shake-error'), 600);
-        if (window.navigator.vibrate) window.navigator.vibrate(50);
-      }
-    });
-    textArea.addEventListener('input', function() {
-      this.classList.remove('shake-error');
-    });
-  }
-
-  // Delete listing confirmation
-  const deleteForm = document.getElementById('delete-form');
-  if (deleteForm) {
-    deleteForm.addEventListener('submit', function(e) {
-      if (!confirm('Are you sure you want to delete this listing? This cannot be undone.')) {
-        e.preventDefault();
-      }
-    });
-  }
+      .catch(() => fail('The map couldn’t load. Check your connection and refresh.'));
+  })();
 </script>
 
 <%- include('partials/footer') %>

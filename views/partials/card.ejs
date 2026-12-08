@@ -1,0 +1,16 @@
+<a class="card" href="/listings/<%= listing._id %>">
+  <div class="card-media">
+    <img src="<%= listing.image %>" alt="<%= listing.title %>" loading="lazy"
+      onerror="this.onerror=null;this.src='https://images.pexels.com/photos/259588/pexels-photo-259588.jpeg'">
+    <% if (listing.location || listing.country) { %>
+      <span class="board board--sm"><%= listing.location || listing.country %></span>
+    <% } %>
+  </div>
+  <div class="card-meta">
+    <div style="min-width:0">
+      <h3 class="card-title"><%= listing.title %></h3>
+      <% if (listing.country && listing.location) { %><p class="card-country"><%= listing.country %></p><% } %>
+    </div>
+    <p class="card-price num">$<%= (listing.price || 0).toLocaleString() %> <span>/ night</span></p>
+  </div>
+</a>

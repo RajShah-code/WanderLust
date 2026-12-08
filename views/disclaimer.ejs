@@ -1,258 +1,47 @@
 <%- include('partials/header') %>
 
-<style>
-  /* ====== Disclaimer Page ====== */
-  .disclaimer-page {
-    padding: 48px 0 80px;
-    min-height: calc(100vh - var(--nav-h, 80px));
-    background: var(--bg-page, #f7f7f7);
-  }
+<main id="main" class="wrap">
+  <article class="read">
+    <h1>Disclaimer and terms</h1>
+    <p class="updated">Last updated 1 May 2026</p>
 
-  .disclaimer-hero {
-    background: linear-gradient(135deg, var(--brand, #0F766E) 0%, var(--brand-dark, #0B5952) 100%);
-    padding: 56px 24px;
-    text-align: center;
-    color: #fff;
-    margin-bottom: 48px;
-  }
-  .disclaimer-hero i {
-    font-size: 3rem;
-    margin-bottom: 16px;
-    display: block;
-    opacity: 0.9;
-  }
-  .disclaimer-hero h1 {
-    font-size: 36px;
-    font-weight: 800;
-    margin-bottom: 10px;
-    letter-spacing: -0.5px;
-  }
-  .disclaimer-hero p {
-    font-size: 15px;
-    opacity: 0.85;
-    max-width: 520px;
-    margin: 0 auto;
-    line-height: 1.6;
-  }
+    <section>
+      <h2>A learning project</h2>
+      <p>WanderLust was built to practise full-stack web development with Node.js, Express, MongoDB, EJS and Passport.js.</p>
+      <p>It is not affiliated with, endorsed by or connected to Airbnb, Inc. or any other booking company.</p>
+    </section>
 
-  /* ====== Card layout ====== */
-  .disclaimer-card {
-    background: #fff;
-    border-radius: 16px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.07);
-    padding: 48px 52px;
-    max-width: 820px;
-    margin: 0 auto;
-  }
+    <section>
+      <h2>Nothing can be booked</h2>
+      <p>The site does not take bookings, payments or any other transactions. Listings and prices are examples.</p>
+      <ul>
+        <li>No money changes hands.</li>
+        <li>No accommodation is reserved or guaranteed.</li>
+        <li>Prices are made up for demonstration.</li>
+      </ul>
+    </section>
 
-  /* ====== Section styles ====== */
-  .disc-section {
-    margin-bottom: 36px;
-    padding-bottom: 36px;
-    border-bottom: 1px solid #ebebeb;
-  }
-  .disc-section:last-child {
-    border-bottom: none;
-    margin-bottom: 0;
-    padding-bottom: 0;
-  }
+    <section>
+      <h2>Your data</h2>
+      <p>What you enter, such as a username and email, is stored in a MongoDB database only so that sign-up and login work. Please don’t use real personal details or a password you use elsewhere.</p>
+      <p>The site doesn’t send email, doesn’t share data with third parties and only uses the cookie needed to keep you logged in.</p>
+    </section>
 
-  .disc-section-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    background: var(--brand-light, rgba(15, 118, 110, 0.10));
-    color: var(--brand, #0F766E);
-    font-size: 17px;
-    margin-bottom: 14px;
-  }
+    <section>
+      <h2>Photos</h2>
+      <p>Listing photos come from Pexels and Unsplash under their free licences. They are illustrations and don’t show real properties.</p>
+    </section>
 
-  .disc-section h2 {
-    font-size: 19px;
-    font-weight: 700;
-    color: #222;
-    margin-bottom: 12px;
-  }
+    <section>
+      <h2>No warranty</h2>
+      <p>The project is provided as is, without any warranty. It isn’t meant for production or commercial use, and the developer isn’t responsible for data loss or security issues that come from using it.</p>
+    </section>
 
-  .disc-section p {
-    font-size: 15px;
-    color: #555;
-    line-height: 1.75;
-    margin-bottom: 10px;
-  }
-  .disc-section p:last-child { margin-bottom: 0; }
-
-  .disc-section ul {
-    list-style: none;
-    padding: 0;
-    margin: 10px 0 0;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .disc-section ul li {
-    display: flex;
-    gap: 10px;
-    font-size: 15px;
-    color: #555;
-    line-height: 1.6;
-  }
-  .disc-section ul li::before {
-    content: '✓';
-    color: var(--brand, #0F766E);
-    font-weight: 800;
-    flex-shrink: 0;
-    margin-top: 1px;
-  }
-
-  /* ====== Last updated badge ====== */
-  .disc-updated {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: #f7f7f7;
-    border: 1px solid #ebebeb;
-    border-radius: 20px;
-    padding: 6px 14px;
-    font-size: 12px;
-    font-weight: 600;
-    color: #717171;
-    margin-bottom: 36px;
-  }
-  .disc-updated i { color: var(--brand, #0F766E); }
-
-  /* ====== Back button ====== */
-  .disc-back {
-    margin-top: 40px;
-    text-align: center;
-  }
-  .disc-back a {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: var(--brand, #0F766E);
-    color: #fff;
-    padding: 13px 28px;
-    border-radius: 9999px;
-    font-size: 15px;
-    font-weight: 700;
-    text-decoration: none;
-    transition: background 0.2s, transform 0.15s;
-  }
-  .disc-back a:hover { background: var(--brand-dark, #0B5952); transform: scale(1.02); }
-
-  /* ====== Responsive ====== */
-  @media (max-width: 860px) {
-    .disclaimer-card { padding: 36px 28px; }
-    .disclaimer-hero h1 { font-size: 28px; }
-  }
-  @media (max-width: 540px) {
-    .disclaimer-card { padding: 28px 18px; }
-    .disclaimer-hero { padding: 40px 20px; }
-    .disclaimer-hero h1 { font-size: 24px; }
-  }
-</style>
-
-<main id="main-content" class="disclaimer-page page-enter">
-
-  <!-- Hero Banner -->
-  <div class="disclaimer-hero">
-    <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
-    <h1>Disclaimer</h1>
-    <p>Please read this disclaimer carefully before using the WanderLust platform.</p>
-  </div>
-
-  <div class="container">
-    <div class="disclaimer-card">
-
-      <span class="disc-updated">
-        <i class="fa-regular fa-calendar" aria-hidden="true"></i>
-        Last updated: May 1, 2026
-      </span>
-
-      <!-- 1. Educational Purpose -->
-      <div class="disc-section">
-        <div class="disc-section-icon"><i class="fa-solid fa-graduation-cap"></i></div>
-        <h2>1. Educational Purpose</h2>
-        <p>
-          This website is a <strong>clone project</strong> built strictly for educational and learning purposes. It was created to practice full-stack web development using Node.js, Express, MongoDB, EJS, and Passport.js.
-        </p>
-        <p>
-          This project is <strong>not affiliated with, endorsed by, or associated with Airbnb, Inc.</strong> in any way. WanderLust is an independent, custom mock platform created to showcase modern web engineering practices.
-        </p>
-      </div>
-
-      <!-- 2. No Real Transactions -->
-      <div class="disc-section">
-        <div class="disc-section-icon"><i class="fa-solid fa-credit-card"></i></div>
-        <h2>2. No Real Transactions</h2>
-        <p>
-          This platform does <strong>not</strong> facilitate any real bookings, payments, or financial transactions. Any listings, prices, or data displayed on this site are for demonstration purposes only.
-        </p>
-        <ul>
-          <li>No real money is exchanged on this platform.</li>
-          <li>No actual accommodation is booked or guaranteed.</li>
-          <li>Listed prices are fictional and for demonstration only.</li>
-        </ul>
-      </div>
-
-      <!-- 3. Data & Privacy -->
-      <div class="disc-section">
-        <div class="disc-section-icon"><i class="fa-solid fa-database"></i></div>
-        <h2>3. Data &amp; Privacy</h2>
-        <p>
-          Any information you provide (username, email, etc.) is stored locally in a MongoDB database for the sole purpose of demonstrating authentication functionality. <strong>We strongly advise against using real personal information or passwords.</strong>
-        </p>
-        <p>
-          This project does not send emails, share data with third parties, or use cookies beyond what is strictly necessary for session management.
-        </p>
-      </div>
-
-      <!-- 4. Third-Party Images -->
-      <div class="disc-section">
-        <div class="disc-section-icon"><i class="fa-solid fa-image"></i></div>
-        <h2>4. Third-Party Images</h2>
-        <p>
-          Property images displayed on this site are sourced from <strong>Pexels</strong> and <strong>Unsplash</strong>, which provide free-to-use photography under their respective licenses. These images are used purely for visual demonstration and do not represent actual properties.
-        </p>
-      </div>
-
-      <!-- 5. Limitation of Liability -->
-      <div class="disc-section">
-        <div class="disc-section-icon"><i class="fa-solid fa-scale-balanced"></i></div>
-        <h2>5. Limitation of Liability</h2>
-        <p>
-          The developer of this project accepts no liability for any damages, losses, or issues arising from the use of this platform. This project is provided <strong>"as is"</strong> without warranty of any kind.
-        </p>
-        <ul>
-          <li>Use this project at your own risk.</li>
-          <li>The developer is not responsible for data loss or security breaches.</li>
-          <li>This project is not intended for production or commercial use.</li>
-        </ul>
-      </div>
-
-      <!-- 6. Contact -->
-      <div class="disc-section">
-        <div class="disc-section-icon"><i class="fa-solid fa-envelope"></i></div>
-        <h2>6. Contact</h2>
-        <p>
-          If you have any questions about this disclaimer or the project, feel free to reach out through the project's repository or contact the developer directly.
-        </p>
-      </div>
-
-      <!-- Back Button -->
-      <div class="disc-back">
-        <a href="/all-listings">
-          <i class="fa-solid fa-arrow-left"></i> Back to Listings
-        </a>
-      </div>
-
-    </div>
-  </div>
-
+    <section>
+      <h2>Questions</h2>
+      <p>Open an issue on the <a class="link" href="https://github.com/RajShah-code/WanderLust" target="_blank" rel="noopener">GitHub repository</a>.</p>
+    </section>
+  </article>
 </main>
 
 <%- include('partials/footer') %>

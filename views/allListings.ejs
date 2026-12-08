@@ -1,83 +1,42 @@
 <%- include('partials/header') %>
 
-<link rel="stylesheet" href="/css/listings.css">
+<main id="main" class="wrap">
+  <%- include('partials/flash') %>
 
-<main id="main-content" class="listings-page page-enter">
-  <div class="container">
-
-    <!-- Flash Messages -->
-    <% if (typeof success !== 'undefined' && success && success.length > 0) { %>
-      <div class="flash-msg success" role="alert">
-        <span><i class="fa-solid fa-circle-check"></i> <%= success %></span>
-        <button class="flash-close" onclick="this.parentElement.remove()" aria-label="Close">&times;</button>
-      </div>
-    <% } %>
-    <% if (typeof error !== 'undefined' && error && error.length > 0) { %>
-      <div class="flash-msg error" role="alert">
-        <span><i class="fa-solid fa-circle-exclamation"></i> <%= error %></span>
-        <button class="flash-close" onclick="this.parentElement.remove()" aria-label="Close">&times;</button>
-      </div>
-    <% } %>
-
-    <!-- No Results State -->
-    <% if (listings.length === 0) { %>
-      <div class="empty-state">
-        <div class="empty-icon" aria-hidden="true"><i class="fa-solid fa-magnifying-glass"></i></div>
-        <% if (typeof searchQuery !== 'undefined' && searchQuery) { %>
-          <h2>No stays match “<%= searchQuery %>”</h2>
-          <p>Search looks at listing names. Try a shorter word, or browse everything.</p>
-          <a href="/all-listings" class="btn btn-primary">Browse all stays</a>
-        <% } else { %>
-          <h2>No stays listed yet</h2>
-          <p>Be the first to add a place. It takes about a minute.</p>
-          <a href="/new-listing" class="btn btn-primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> List a stay</a>
-        <% } %>
-      </div>
-
-    <% } else { %>
-      <div class="page-heading">
-        <div>
-          <% if (typeof searchQuery !== 'undefined' && searchQuery) { %>
-            <h1>Results for “<%= searchQuery %>”</h1>
-            <p><a href="/all-listings" class="btn-link">Clear search</a></p>
-          <% } else { %>
-            <h1>Places to stay</h1>
-            <p>Homes listed by the WanderLust community.</p>
-          <% } %>
-        </div>
-        <span class="page-count"><%= listings.length %> stay<%= listings.length !== 1 ? 's' : '' %></span>
-      </div>
-
-      <!-- Listings Grid -->
-      <div class="listings-grid" role="list">
-        <% listings.forEach(listing => { %>
-          <a href="/listings/<%= listing._id %>" class="listing-card" role="listitem" aria-label="<%= listing.title %>, $<%= listing.price %> per night">
-
-            <!-- Image -->
-            <div class="card-img-wrap">
-              <img
-                src="<%= listing.image %>"
-                alt="<%= listing.title %>"
-                loading="lazy"
-                onerror="this.src='https://images.pexels.com/photos/259588/pexels-photo-259588.jpeg'"
-              >
-            </div>
-
-            <!-- Card Body -->
-            <div class="card-body">
-              <h2 class="card-title"><%= listing.title %></h2>
-              <% if (listing.location || listing.country) { %>
-                <span class="postmark"><%= [listing.location, listing.country].filter(Boolean).join(' · ') %></span>
-              <% } %>
-              <p class="card-price"><strong>$<%= (listing.price || 0).toLocaleString() %></strong> <span>night</span></p>
-            </div>
-
-          </a>
-        <% }) %>
-      </div>
-    <% } %>
-
+  <% const q = typeof searchQuery !== 'undefined' ? searchQuery : ''; %>
+  <div class="page-head">
+    <div>
+      <% if (q) { %>
+        <h1>Results for “<%= q %>”</h1>
+        <p><a class="link" href="/all-listings">Clear search</a> to see every stay.</p>
+      <% } else { %>
+        <h1>All stays</h1>
+        <p>Every place listed on WanderLust, newest hosts and old favourites together.</p>
+      <% } %>
+    </div>
+    <p class="count num"><%= listings.length %> <%= listings.length === 1 ? 'stay' : 'stays' %></p>
   </div>
+
+  <% if (listings.length === 0) { %>
+    <div class="empty" style="margin-bottom:96px">
+      <span class="board board--md"><%= q ? 'No match' : 'No stays' %></span>
+      <% if (q) { %>
+        <h2>Nothing called “<%= q %>”</h2>
+        <p>Search matches listing names only. Try a single word like “villa” or “cabin”.</p>
+        <div class="empty-actions"><a class="btn btn-ink" href="/all-listings">Show all stays</a></div>
+      <% } else { %>
+        <h2>No one has listed a stay yet</h2>
+        <p>Add the first one. It shows up here straight away.</p>
+        <div class="empty-actions"><a class="btn btn-board" href="/new-listing"><i class="ph ph-plus" aria-hidden="true"></i>List a stay</a></div>
+      <% } %>
+    </div>
+  <% } else { %>
+    <div class="grid" style="padding-bottom:112px">
+      <% listings.forEach(listing => { %>
+        <%- include('partials/card', { listing }) %>
+      <% }) %>
+    </div>
+  <% } %>
 </main>
 
 <%- include('partials/footer') %>

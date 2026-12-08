@@ -1,85 +1,87 @@
 <%- include('partials/header') %>
-<link rel="stylesheet" href="/css/listings.css">
-<link rel="stylesheet" href="/css/home.css">
 
-<main id="main-content" class="home">
+<main id="main">
+  <section class="hero on-rail" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div>
+        <h1 id="hero-title" class="hero-title">Where to<br>next?</h1>
+        <p class="hero-lede">Homes listed by people who live near them. Read what guests said, check the map, then go.</p>
 
-  <!-- Hero: one job — get people searching or browsing -->
-  <section class="hero" aria-labelledby="hero-title">
-    <img class="hero-img"
-      src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=2000&auto=format&fit=crop&q=70"
-      alt="Sunlight over a green valley with mountains in the distance" fetchpriority="high">
-    <div class="hero-scrim" aria-hidden="true"></div>
+        <form class="hero-search" action="/search" method="GET" role="search">
+          <label for="hero-q">
+            <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+            <span class="sr-only">Search stays by name</span>
+            <input id="hero-q" type="search" name="query" placeholder="Search by name, like “cabin”" autocomplete="off">
+          </label>
+          <button type="submit" class="btn btn-ink">Search</button>
+        </form>
 
-    <div class="container hero-inner">
-      <h1 id="hero-title" class="hero-title">Find a place to stay.<br><span>Or share your own.</span></h1>
-      <p class="hero-sub">Browse homes listed by the community, read what guests say, and see exactly where each one is on the map.</p>
+        <p class="hero-alt">Or <a class="link" href="/all-listings">browse every stay</a>.</p>
+      </div>
 
-      <form action="/search" method="GET" class="hero-search" role="search" aria-label="Search stays">
-        <label for="hero-query" class="visually-hidden">Search stays by name</label>
-        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-        <input id="hero-query" type="search" name="query" placeholder="Try “cabin” or “villa”" autocomplete="off">
-        <button type="submit" class="btn btn-primary">Search</button>
-      </form>
-
-      <a href="/all-listings" class="hero-browse">Browse all stays <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      <div class="departures" aria-labelledby="dep-title">
+        <h2 id="dep-title" class="sr-only">Latest stays</h2>
+        <div class="departures-head" aria-hidden="true">
+          <span>Destination</span><span>Stay</span><span>Per night</span>
+        </div>
+        <% if (listings.length === 0) { %>
+          <div class="departure" style="--i:0">
+            <span class="departure-place">No stays yet</span>
+            <span class="departure-stay">Be the first to list one</span>
+            <a class="departure-price link" href="/new-listing">List</a>
+          </div>
+        <% } else { %>
+          <% listings.slice(0, 6).forEach((l, i) => { %>
+            <a class="departure" href="/listings/<%= l._id %>" style="--i:<%= i %>">
+              <span class="departure-place"><%= l.location || l.country || '—' %></span>
+              <span class="departure-stay"><%= l.title %><% if (l.country && l.location) { %><small><%= l.country %></small><% } %></span>
+              <span class="departure-price num">$<%= (l.price || 0).toLocaleString() %><i class="ph ph-arrow-right" aria-hidden="true"></i></span>
+            </a>
+          <% }) %>
+        <% } %>
+        <div class="departures-foot">
+          <span>Newest first</span>
+          <a class="link" href="/all-listings">All stays</a>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- Recently listed: real data from the database -->
-  <section class="container home-section" aria-labelledby="recent-title">
-    <div class="page-heading">
-      <div>
-        <h2 id="recent-title" class="section-title">Recently listed</h2>
-        <p>The newest places added to WanderLust.</p>
+  <% if (listings.length > 0) { %>
+    <section class="section wrap" aria-labelledby="recent-title">
+      <div class="section-head">
+        <div>
+          <h2 id="recent-title">Recently listed</h2>
+          <p>Fresh additions from hosts on WanderLust.</p>
+        </div>
+        <a class="btn btn-line" href="/all-listings">See all stays</a>
       </div>
-      <% if (listings.length > 0) { %>
-        <a href="/all-listings" class="btn btn-secondary">See all stays</a>
-      <% } %>
-    </div>
-
-    <% if (listings.length === 0) { %>
-      <div class="empty-state empty-state--compact">
-        <div class="empty-icon" aria-hidden="true"><i class="fa-solid fa-house"></i></div>
-        <h3>No stays listed yet</h3>
-        <p>Add the first one and it will show up here.</p>
-        <a href="/new-listing" class="btn btn-primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> List a stay</a>
-      </div>
-    <% } else { %>
-      <div class="listings-grid" role="list">
-        <% listings.forEach(listing => { %>
-          <a href="/listings/<%= listing._id %>" class="listing-card" role="listitem">
-            <div class="card-img-wrap">
-              <img src="<%= listing.image %>" alt="<%= listing.title %>" loading="lazy"
-                onerror="this.src='https://images.pexels.com/photos/259588/pexels-photo-259588.jpeg'">
-            </div>
-            <div class="card-body">
-              <h3 class="card-title"><%= listing.title %></h3>
-              <% if (listing.location || listing.country) { %>
-                <span class="postmark"><%= [listing.location, listing.country].filter(Boolean).join(' · ') %></span>
-              <% } %>
-              <p class="card-price"><strong>$<%= (listing.price || 0).toLocaleString() %></strong> <span>night</span></p>
-            </div>
-          </a>
+      <div class="feature-grid">
+        <% listings.slice(0, 5).forEach(listing => { %>
+          <%- include('partials/card', { listing }) %>
         <% }) %>
       </div>
-    <% } %>
-  </section>
+    </section>
+  <% } %>
 
-  <!-- Host band: split layout instead of a full-bleed banner -->
-  <section class="container home-section" aria-labelledby="host-title">
-    <div class="host-band">
-      <img class="host-img"
-        src="https://images.unsplash.com/photo-1600585152220-90363fe7e115?w=1400&auto=format&fit=crop&q=70"
-        alt="Bright living room with large windows and wooden floors" loading="lazy">
-      <div class="host-copy">
-        <h2 id="host-title" class="section-title">Have a spare room, a cabin, or a whole house?</h2>
-        <p>Add a title, a photo, a price and a location. Your listing gets its own page with a map and a place for guest comments, and only you can edit or remove it.</p>
-        <a href="/new-listing" class="btn btn-primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> List a stay</a>
+  <section class="section wrap" aria-labelledby="host-title">
+    <div class="host">
+      <div class="host-photo">
+        <img src="https://images.unsplash.com/photo-1600585152220-90363fe7e115?w=1400&auto=format&fit=crop&q=70"
+          alt="Bright living room with tall windows and wooden floors" loading="lazy">
+      </div>
+      <div>
+        <h2 id="host-title">Got a spare room, a cabin or a whole house?</h2>
+        <p>Listing takes about a minute. You stay in control of it.</p>
+        <ul class="host-steps">
+          <li><i class="ph ph-image" aria-hidden="true"></i><span>Add a title, a photo link, a nightly price and where it is.</span></li>
+          <li><i class="ph ph-map-pin" aria-hidden="true"></i><span>Your stay gets its own page with a map of the area.</span></li>
+          <li><i class="ph ph-chat-circle-text" aria-hidden="true"></i><span>Guests can leave comments. Only you can edit or remove the listing.</span></li>
+        </ul>
+        <a class="btn btn-board" href="/new-listing"><i class="ph ph-plus" aria-hidden="true"></i>List a stay</a>
       </div>
     </div>
   </section>
-
 </main>
 
 <%- include('partials/footer') %>

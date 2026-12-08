@@ -45,11 +45,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (existingErr) existingErr.remove();
 
         if (isValid) {
-            input.style.borderColor = '#0F766E';
-            input.style.boxShadow = '0 0 0 3px rgba(15,118,110,0.12)';
+            input.style.borderColor = '';
+            input.style.boxShadow = '';
+            input.removeAttribute('aria-invalid');
         } else {
-            input.style.borderColor = '#B3412E';
-            input.style.boxShadow = '0 0 0 3px rgba(179,65,46,0.12)';
+            input.style.borderColor = '#A8361F';
+            input.style.boxShadow = '0 0 0 3px rgba(168,54,31,0.14)';
+            input.setAttribute('aria-invalid', 'true');
             // Insert error message
             const errEl = document.createElement('p');
             errEl.className = 'field-error';

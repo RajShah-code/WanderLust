@@ -1,0 +1,72 @@
+<%#
+  Shared form for creating and editing a listing.
+  Locals: action, heading, intro, submitLabel, cancelHref, item (listing or empty object)
+%>
+<main id="main" class="wrap">
+  <%- include('flash') %>
+  <div class="compose">
+    <form class="compose-form" action="<%= action %>" method="POST" novalidate data-preview-form data-busy>
+      <div>
+        <h1><%= heading %></h1>
+      </div>
+      <p><%= intro %></p>
+
+      <div class="field">
+        <label for="title">Title</label>
+        <input class="input" id="title" name="title" type="text" required minlength="3"
+          placeholder="Cosy cabin with a view of the valley" value="<%= item.title || '' %>">
+      </div>
+
+      <div class="field">
+        <label for="description">Description</label>
+        <textarea class="input" id="description" name="description" required minlength="10" rows="5"
+          placeholder="What’s the place like? Mention rooms, the area and anything guests should know."><%= item.description || '' %></textarea>
+      </div>
+
+      <div class="field">
+        <label for="image">Photo link <span class="opt">(optional)</span></label>
+        <input class="input" id="image" name="image" type="url" placeholder="https://…" value="<%= item.image || '' %>">
+        <p class="hint">Paste a direct link to an image.<% if (!item._id) { %> Leave it empty and we’ll use a stock photo.<% } %></p>
+      </div>
+
+      <div class="row-3">
+        <div class="field">
+          <label for="price">Price per night (USD)</label>
+          <input class="input num" id="price" name="price" type="number" inputmode="numeric" required min="1" placeholder="120" value="<%= item.price || '' %>">
+        </div>
+        <div class="field">
+          <label for="location">Town or city</label>
+          <input class="input" id="location" name="location" type="text" required placeholder="Manali" value="<%= item.location || '' %>">
+        </div>
+        <div class="field">
+          <label for="country">Country</label>
+          <input class="input" id="country" name="country" type="text" required placeholder="India" value="<%= item.country || '' %>">
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <a class="btn btn-line" href="<%= cancelHref %>">Cancel</a>
+        <button class="btn btn-ink" type="submit"><%= submitLabel %></button>
+      </div>
+    </form>
+
+    <aside class="preview" aria-label="Card preview">
+      <p class="preview-label"><i class="ph ph-eye" aria-hidden="true"></i>How it will look to guests</p>
+      <div class="card" aria-hidden="true">
+        <div class="card-media">
+          <img data-p-img alt="" src="<%= item.image || 'https://images.pexels.com/photos/259588/pexels-photo-259588.jpeg' %>"<% if (item.image) { %> data-original="<%= item.image %>"<% } %>>
+          <span class="board board--sm" data-p-place>Location</span>
+        </div>
+        <div class="card-meta">
+          <div style="min-width:0">
+            <h3 class="card-title" data-p-title>Your stay’s title</h3>
+            <p class="card-country" data-p-country></p>
+          </div>
+          <p class="card-price num"><span data-p-price style="font-family:var(--f-num);color:var(--ink);font-size:15px">$0</span> <span>/ night</span></p>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<script src="/js/formValidation.js"></script>

@@ -1,16 +1,13 @@
 <%- include('partials/header') %>
-<link rel="stylesheet" href="/css/listings.css">
 
-<main id="main-content" class="listings-page page-enter">
-  <div class="container">
-    <div class="empty-state">
-      <span class="postmark">Error 404 · page not found</span>
-      <h1>This page doesn’t exist</h1>
-      <p>The link may be old, or the listing may have been removed by its host.</p>
-      <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
-        <a href="/all-listings" class="btn btn-primary">Browse stays</a>
-        <a href="/" class="btn btn-secondary">Go home</a>
-      </div>
+<main id="main" class="wrap">
+  <div class="nf">
+    <span class="board board--lg">No service</span>
+    <h1>This page doesn’t exist</h1>
+    <p>The link might be old, or the host may have removed the listing.</p>
+    <div class="empty-actions" style="justify-content:flex-start">
+      <a class="btn btn-ink" href="/all-listings">Browse stays</a>
+      <a class="btn btn-line" href="/">Go to the home page</a>
     </div>
   </div>
 </main>
