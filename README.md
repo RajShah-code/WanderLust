@@ -83,8 +83,8 @@ Project-4(Airbnb)/
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/RajShah-code/Airbnb.git
-cd Airbnb
+git clone https://github.com/RajShah-code/WanderLust.git
+cd WanderLust
 ```
 
 ### 2. Install Dependencies
