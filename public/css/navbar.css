@@ -1,5 +1,5 @@
 /* ============================================================
-   Navbar — AirClone
+   Navbar — StayHaven
    ============================================================ */
 
 .navbar {
@@ -40,7 +40,7 @@
   transition: opacity var(--transition);
 }
 .nav-brand:hover { opacity: 0.85; }
-.nav-brand .fa-airbnb { font-size: 2rem; }
+.nav-brand i { font-size: 1.75rem; }
 .brand-text {
   font-size: 1.25rem;
   letter-spacing: -0.5px;

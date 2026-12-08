@@ -8,7 +8,7 @@
     align-items: center;
     justify-content: center;
     padding: 48px 20px 64px;
-    background: linear-gradient(135deg, #fff5f5 0%, #f7f7f7 60%, #fff0f4 100%);
+    background: linear-gradient(135deg, #f5f3ff 0%, #f7f7f7 60%, #e0e7ff 100%);
   }
 
   /* ---- Card ---- */
@@ -30,7 +30,7 @@
   }
   .auth-brand-icon i {
     font-size: 3rem;
-    color: #FF385C;
+    color: var(--brand, #6366f1);
   }
 
   /* ---- Headings ---- */
@@ -100,8 +100,8 @@
   }
   .af-input::placeholder { color: #aaa; }
   .af-input:focus {
-    border-color: #FF385C;
-    box-shadow: 0 0 0 3px rgba(255,56,92,0.12);
+    border-color: var(--brand, #6366f1);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
   }
 
   /* ---- Password wrapper ---- */
@@ -127,7 +127,7 @@
   .auth-submit {
     width: 100%;
     padding: 15px;
-    background: #FF385C;
+    background: var(--brand, #6366f1);
     color: #fff;
     font-size: 16px;
     font-weight: 700;
@@ -142,7 +142,7 @@
     transition: background 0.2s, transform 0.15s;
     margin-top: 4px;
   }
-  .auth-submit:hover { background: #d90b2e; transform: scale(1.015); }
+  .auth-submit:hover { background: var(--brand-dark, #4f46e5); transform: scale(1.015); }
   .auth-submit:active { transform: scale(0.98); }
 
   /* ---- Strength indicator (signup) ---- */
@@ -176,7 +176,7 @@
     color: #717171;
   }
   .auth-card-footer a {
-    color: #FF385C;
+    color: var(--brand, #6366f1);
     font-weight: 700;
     text-decoration: none;
   }
@@ -203,11 +203,11 @@
 
     <!-- Brand -->
     <div class="auth-brand-icon" aria-hidden="true">
-      <i class="fa-brands fa-airbnb"></i>
+      <i class="fa-solid fa-house-chimney-window"></i>
     </div>
 
     <h2>Create an account</h2>
-    <p class="auth-sub">Join airbnb to explore and list unique stays worldwide.</p>
+    <p class="auth-sub">Join StayHaven to explore and list unique stays worldwide.</p>
 
     <!-- Flash error -->
     <% if (error && error.length > 0) { %>
@@ -315,7 +315,7 @@
 
       const levels = [
         { pct: '0%',   color: '#eee',    text: '' },
-        { pct: '25%',  color: '#FF385C', text: 'Weak' },
+        { pct: '25%',  color: 'var(--brand, #6366f1)', text: 'Weak' },
         { pct: '50%',  color: '#FF9800', text: 'Fair' },
         { pct: '75%',  color: '#2196F3', text: 'Good' },
         { pct: '100%', color: '#4CAF50', text: 'Strong' },

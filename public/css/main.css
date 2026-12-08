@@ -1,15 +1,15 @@
 /* ============================================================
-   AirClone — Global Design System
-   Font: Inter | Brand: #FF385C | Bg: #F7F7F7
+   StayHaven — Global Design System
+   Font: Inter | Brand: #6366f1 | Bg: #F7F7F7
    ============================================================ */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
 /* ---------- CSS Variables ---------- */
 :root {
-  --brand:        #FF385C;
-  --brand-dark:   #D90B2E;
-  --brand-light:  rgba(255,56,92,0.1);
+  --brand:        #6366f1; /* Premium Royal Indigo */
+  --brand-dark:   #4f46e5; /* Deep Royal Indigo */
+  --brand-light:  rgba(99, 102, 241, 0.1);
   --text-primary:   #222222;
   --text-secondary: #717171;
   --text-light:     #AAAAAA;

@@ -216,10 +216,10 @@
             maxZoom: 20
           }).addTo(map);
 
-          // Custom Marker Icon (Airbnb theme)
+          // Custom Marker Icon (StayHaven theme)
           const customIcon = L.divIcon({
             className: 'custom-div-icon',
-            html: `<div style="background-color:#FF385C;width:24px;height:24px;border-radius:50%;border:3px solid white;box-shadow:0 2px 5px rgba(0,0,0,0.3);"></div>`,
+            html: `<div style="background-color:#6366f1;width:24px;height:24px;border-radius:50%;border:3px solid white;box-shadow:0 2px 5px rgba(0,0,0,0.3);"></div>`,
             iconSize: [24, 24],
             iconAnchor: [12, 12],
             popupAnchor: [0, -12]
@@ -239,7 +239,7 @@
         } else {
           // Geocoding failed fallback
           mapEl.innerHTML = `<div class="map-fallback">
-            <i class="fa-solid fa-map" style="font-size:2rem;color:#FF385C;"></i>
+            <i class="fa-solid fa-map" style="font-size:2rem;color:#6366f1;"></i>
             <p>Map unavailable for this location.</p>
           </div>`;
         }
@@ -247,7 +247,7 @@
       .catch(error => {
         console.error('Geocoding error:', error);
         mapEl.innerHTML = `<div class="map-fallback">
-          <i class="fa-solid fa-map" style="font-size:2rem;color:#FF385C;"></i>
+          <i class="fa-solid fa-map" style="font-size:2rem;color:#6366f1;"></i>
           <p>Map unavailable for this location.</p>
         </div>`;
       });

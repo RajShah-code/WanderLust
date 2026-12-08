@@ -9,7 +9,7 @@
   }
 
   .disclaimer-hero {
-    background: linear-gradient(135deg, #FF385C 0%, #d90b2e 100%);
+    background: linear-gradient(135deg, var(--brand, #6366f1) 0%, var(--brand-dark, #4f46e5) 100%);
     padding: 56px 24px;
     text-align: center;
     color: #fff;
@@ -64,8 +64,8 @@
     width: 40px;
     height: 40px;
     border-radius: 10px;
-    background: rgba(255, 56, 92, 0.10);
-    color: #FF385C;
+    background: var(--brand-light, rgba(99, 102, 241, 0.10));
+    color: var(--brand, #6366f1);
     font-size: 17px;
     margin-bottom: 14px;
   }
@@ -102,7 +102,7 @@
   }
   .disc-section ul li::before {
     content: '✓';
-    color: #FF385C;
+    color: var(--brand, #6366f1);
     font-weight: 800;
     flex-shrink: 0;
     margin-top: 1px;
@@ -122,7 +122,7 @@
     color: #717171;
     margin-bottom: 36px;
   }
-  .disc-updated i { color: #FF385C; }
+  .disc-updated i { color: var(--brand, #6366f1); }
 
   /* ====== Back button ====== */
   .disc-back {
@@ -133,7 +133,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: #FF385C;
+    background: var(--brand, #6366f1);
     color: #fff;
     padding: 13px 28px;
     border-radius: 9999px;
@@ -142,7 +142,7 @@
     text-decoration: none;
     transition: background 0.2s, transform 0.15s;
   }
-  .disc-back a:hover { background: #d90b2e; transform: scale(1.02); }
+  .disc-back a:hover { background: var(--brand-dark, #4f46e5); transform: scale(1.02); }
 
   /* ====== Responsive ====== */
   @media (max-width: 860px) {
@@ -162,7 +162,7 @@
   <div class="disclaimer-hero">
     <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
     <h1>Disclaimer</h1>
-    <p>Please read this disclaimer carefully before using the Airbnb platform.</p>
+    <p>Please read this disclaimer carefully before using the StayHaven platform.</p>
   </div>
 
   <div class="container">
@@ -181,7 +181,7 @@
           This website is a <strong>clone project</strong> built strictly for educational and learning purposes. It was created to practice full-stack web development using Node.js, Express, MongoDB, EJS, and Passport.js.
         </p>
         <p>
-          This project is <strong>not affiliated with, endorsed by, or associated with Airbnb, Inc.</strong> in any way. All Airbnb branding, logos, and trademarks remain the exclusive property of Airbnb, Inc.
+          This project is <strong>not affiliated with, endorsed by, or associated with Airbnb, Inc.</strong> in any way. StayHaven is an independent, custom mock platform created to showcase modern web engineering practices.
         </p>
       </div>
 
